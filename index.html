@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>로마 · 피렌체 · 바티칸 여행 플래너 | 2026.8.1 – 8.6</title>
+<style>
+  :root{
+    --bg:#faf6f0; --card:#ffffff; --ink:#2b2119; --sub:#8a7a6b; --line:#eadfd2;
+    --accent:#c2542b; --accent-soft:#fdeee6; --gold:#b98a2f; --green:#3e7c4f;
+    --blue:#3b6ea5; --purple:#7b5ea7; --pink:#c05286; --shadow:0 2px 12px rgba(60,40,20,.08);
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Apple SD Gothic Neo','Pretendard','Noto Sans KR',-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:var(--accent);text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+
+  /* ===== Header ===== */
+  header{background:linear-gradient(135deg,#8c3417 0%,#c2542b 55%,#d97b3f 100%);color:#fff;padding:28px 20px 0;position:relative;overflow:hidden}
+  header::after{content:"🏛️";position:absolute;right:-10px;bottom:-24px;font-size:130px;opacity:.14;transform:rotate(-8deg)}
+  .header-inner{max-width:960px;margin:0 auto;position:relative;z-index:1}
+  .trip-eyebrow{font-size:.8rem;letter-spacing:.18em;opacity:.85;text-transform:uppercase}
+  h1{font-size:1.7rem;font-weight:800;margin:6px 0 4px}
+  .trip-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.86rem;opacity:.94;margin-bottom:14px}
+  .trip-meta span{display:inline-flex;align-items:center;gap:5px}
+  .dday-chip{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:4px 14px;font-weight:700;font-size:.9rem;margin-bottom:16px}
+  nav{display:flex;gap:2px;max-width:960px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;background:transparent;border:none;color:rgba(255,255,255,.75);font-size:.92rem;font-weight:600;padding:11px 16px;border-radius:12px 12px 0 0;white-space:nowrap}
+  nav button.active{background:var(--bg);color:var(--accent)}
+
+  main{max-width:960px;margin:0 auto;padding:22px 16px 80px}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+  .card h3{font-size:1.05rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .muted{color:var(--sub);font-size:.85rem}
+  .notice{background:var(--accent-soft);border:1px solid #f3d2c0;border-radius:10px;padding:10px 14px;font-size:.85rem;margin-bottom:16px}
+
+  /* ===== Day selector ===== */
+  .day-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px;scrollbar-width:none}
+  .day-tabs::-webkit-scrollbar{display:none}
+  .day-tab{flex:0 0 auto;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;text-align:center;min-width:88px}
+  .day-tab .d-num{font-weight:800;font-size:.95rem}
+  .day-tab .d-date{font-size:.72rem;color:var(--sub)}
+  .day-tab.active{border-color:var(--accent);background:var(--accent);color:#fff}
+  .day-tab.active .d-date{color:rgba(255,255,255,.85)}
+
+  .day-head{margin:4px 2px 16px}
+  .day-head h2{font-size:1.25rem}
+  .day-head .theme{color:var(--sub);font-size:.9rem}
+  .day-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:10px;padding:9px 15px;font-size:.86rem;font-weight:700}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-ghost{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
+
+  /* ===== Timeline ===== */
+  .timeline{position:relative;padding-left:66px}
+  .timeline::before{content:"";position:absolute;left:56px;top:8px;bottom:8px;width:2px;background:var(--line)}
+  .tl-item{position:relative;margin-bottom:14px}
+  .tl-time{position:absolute;left:-66px;top:14px;width:46px;text-align:right;font-size:.8rem;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
+  .tl-dot{position:absolute;left:-14px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--cat,#c2542b);border:2.5px solid var(--bg);z-index:1}
+  .tl-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:13px 15px;transition:box-shadow .15s}
+  .tl-card.done{opacity:.55}
+  .tl-card.done .tl-title{text-decoration:line-through}
+  .tl-top{display:flex;align-items:flex-start;gap:10px}
+  .tl-check{flex:0 0 auto;width:21px;height:21px;margin-top:2px;accent-color:var(--accent);cursor:pointer}
+  .tl-main{flex:1;min-width:0}
+  .tl-title{font-weight:700;font-size:.98rem}
+  .tl-badges{display:inline-flex;gap:5px;margin-left:6px;vertical-align:2px;flex-wrap:wrap}
+  .badge{font-size:.66rem;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+  .badge.b-resv{background:#fdeaea;color:#c0392b}
+  .badge.b-free{background:#e8f3ea;color:var(--green)}
+  .tl-desc{font-size:.85rem;color:#5c4f42;margin-top:3px}
+  .tl-detail{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:.83rem}
+  .tl-card.open .tl-detail{display:block}
+  .detail-row{display:flex;gap:8px;margin-bottom:6px}
+  .detail-row .ico{flex:0 0 20px;text-align:center}
+  .tl-links{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+  .maplink{display:inline-flex;align-items:center;gap:5px;background:#eef4ee;color:var(--green);font-size:.78rem;font-weight:700;border-radius:8px;padding:5px 10px}
+  .toggle-detail{background:none;border:none;color:var(--sub);font-size:.76rem;padding:4px 0 0;display:inline-flex;align-items:center;gap:3px}
+
+  /* ===== Map tab ===== */
+  .map-layout{display:grid;grid-template-columns:300px 1fr;gap:16px}
+  @media(max-width:760px){.map-layout{grid-template-columns:1fr}}
+  .place-list{max-height:520px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+  .place-item{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;text-align:left;font-size:.87rem;width:100%}
+  .place-item .num{flex:0 0 24px;height:24px;border-radius:50%;background:var(--cat,#c2542b);color:#fff;font-size:.75rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .place-item.active{border-color:var(--accent);background:var(--accent-soft)}
+  .place-item small{display:block;color:var(--sub);font-size:.72rem}
+  .map-frame{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);min-height:420px;background:#eee}
+  .map-frame iframe{width:100%;height:100%;min-height:420px;border:0;display:block}
+  .map-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:#f4efe8;z-index:-1}
+
+  /* ===== Budget ===== */
+  .budget-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:6px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+  .stat .v{font-size:1.15rem;font-weight:800;color:var(--accent)}
+  .stat .l{font-size:.75rem;color:var(--sub)}
+  table{width:100%;border-collapse:collapse;font-size:.86rem}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--sub);font-size:.76rem;font-weight:700}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .form-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .form-row input,.form-row select{border:1.5px solid var(--line);border-radius:9px;padding:9px 11px;font-size:.86rem;font-family:inherit;background:#fff}
+  .form-row input:focus,.form-row select:focus{outline:none;border-color:var(--accent)}
+  .del-btn{background:none;border:none;color:#c66;font-size:.9rem}
+  .rate-row{display:flex;align-items:center;gap:8px;font-size:.85rem;flex-wrap:wrap}
+  .rate-row input{width:100px;border:1.5px solid var(--line);border-radius:8px;padding:6px 9px;font-family:inherit}
+  .bar-wrap{background:#f1e9de;border-radius:99px;height:9px;overflow:hidden;margin:6px 0 3px}
+  .bar{height:100%;border-radius:99px;background:var(--accent);transition:width .3s}
+
+  /* ===== Packing ===== */
+  .pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .pack-cat h4{font-size:.95rem;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center}
+  .pack-cat h4 .cnt{font-size:.74rem;color:var(--sub);font-weight:600}
+  .pack-item{display:flex;align-items:flex-start;gap:9px;padding:6px 2px;font-size:.88rem}
+  .pack-item input[type=checkbox]{width:19px;height:19px;margin-top:2px;accent-color:var(--accent)}
+  .pack-item.checked span{text-decoration:line-through;color:var(--sub)}
+  .pack-item .tip{display:block;font-size:.74rem;color:var(--sub)}
+  .pack-add{display:flex;gap:8px;margin-top:14px}
+  .pack-add input{flex:1;border:1.5px solid var(--line);border-radius:9px;padding:9px 11px;font-family:inherit}
+
+  /* ===== Info ===== */
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:.87rem}
+  .kv:last-child{border-bottom:none}
+  .kv b{flex:0 0 auto;color:var(--sub);font-weight:600;font-size:.8rem}
+  .resv-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.87rem}
+  .resv-item:last-child{border-bottom:none}
+  .resv-item input{width:19px;height:19px;margin-top:3px;accent-color:var(--accent)}
+  .resv-item.checked .r-name{text-decoration:line-through;color:var(--sub)}
+  .r-name{font-weight:700}
+  .r-tip{font-size:.77rem;color:var(--sub)}
+  .phrase{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.86rem}
+  .phrase:last-child{border-bottom:none}
+  .phrase i{color:var(--sub);font-style:normal;font-size:.8rem;text-align:right}
+  .flight-edit input{border:1.5px solid var(--line);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:.85rem;width:100%}
+  .flight-edit label{font-size:.75rem;color:var(--sub);display:block;margin:8px 0 3px}
+
+  footer{text-align:center;color:var(--sub);font-size:.76rem;padding:30px 16px 40px}
+  @media print{header,nav,.day-actions,.pack-add,.form-row{display:none}.tab-panel{display:block!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="trip-eyebrow">Italia · Roma — Firenze — Vaticano</div>
+    <h1>🇮🇹 로마 · 피렌체 · 바티칸 6일</h1>
+    <div class="trip-meta">
+      <span>📅 2026. 8. 1 (토) – 8. 6 (목)</span>
+      <span>✈️ 티웨이항공 인천 ↔ 로마 직항</span>
+      <span>🏨 The Hive Hotel (테르미니 인근)</span>
+      <span>👥 2인 · 미술/역사/쇼핑/미식</span>
+    </div>
+    <div class="dday-chip" id="dday">D-DAY 계산 중…</div>
+  </div>
+  <nav id="mainTabs">
+    <button data-tab="itinerary" class="active">🗓️ 일정</button>
+    <button data-tab="map">🗺️ 지도</button>
+    <button data-tab="budget">💶 경비</button>
+    <button data-tab="packing">🎒 준비물</button>
+    <button data-tab="info">ℹ️ 여행정보</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ================= 일정 ================= -->
+<section class="tab-panel active" id="panel-itinerary">
+  <div class="notice">⚠️ 영업시간·요금은 2026년 기준 참고용이에요. 변동될 수 있으니 방문 전 공식 홈페이지를 꼭 확인하세요. 각 일정 카드를 누르면 <b>영업시간 · 준비물 · 꿀팁</b>이 펼쳐지고, 체크박스로 완료 표시(자동 저장)할 수 있어요.</div>
+  <div class="day-tabs" id="dayTabs"></div>
+  <div class="day-head" id="dayHead"></div>
+  <div class="timeline" id="timeline"></div>
+</section>
+
+<!-- ================= 지도 ================= -->
+<section class="tab-panel" id="panel-map">
+  <div class="notice">📍 왼쪽 리스트에서 장소를 누르면 지도가 이동해요. <b>"오늘 전체 경로 열기"</b>를 누르면 구글맵 앱/웹에서 도보 경로가 순서대로 열립니다. (미리보기 환경에서 지도가 안 보이면 파일을 직접 열거나 링크 버튼을 사용하세요)</div>
+  <div class="day-tabs" id="mapDayTabs"></div>
+  <div class="day-actions" style="margin-bottom:14px">
+    <a class="btn btn-primary" id="routeLink" target="_blank" rel="noopener">🚶 오늘 전체 경로 구글맵에서 열기</a>
+  </div>
+  <div class="map-layout">
+    <div class="place-list" id="placeList"></div>
+    <div class="map-frame">
+      <iframe id="mapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 경비 ================= -->
+<section class="tab-panel" id="panel-budget">
+  <div class="card">
+    <h3>💱 환율 설정</h3>
+    <div class="rate-row">
+      1 € = <input type="number" id="rateInput" value="1600"> 원
+      <span class="muted">(자동 저장 · 아래 모든 금액에 반영)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📊 예상 경비 (1인 기준)</h3>
+    <p class="muted" style="margin-bottom:10px">쇼핑 제외 · 실제 예약 금액으로 감이 잡히면 아래 지출 기록으로 관리하세요.</p>
+    <table>
+      <thead><tr><th>항목</th><th>내용</th><th class="num">예상 (1인)</th></tr></thead>
+      <tbody id="estimateBody"></tbody>
+      <tfoot><tr><th>합계</th><th></th><th class="num" id="estimateTotal" style="color:var(--accent);font-size:1rem"></th></tr></tfoot>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>🧾 실제 지출 기록</h3>
+    <div class="budget-grid">
+      <div class="stat"><div class="v" id="spentEur">€0</div><div class="l">총 지출</div></div>
+      <div class="stat"><div class="v" id="spentKrw">₩0</div><div class="l">원화 환산</div></div>
+      <div class="stat"><div class="v" id="spentPer">₩0</div><div class="l">1인당 (2인 분할)</div></div>
+      <div class="stat"><div class="v" id="spentToday">€0</div><div class="l">가장 많이 쓴 날</div></div>
+    </div>
+    <div class="form-row">
+      <select id="expDay"></select>
+      <select id="expCat">
+        <option>🍝 식비</option><option>🎫 입장료/투어</option><option>🚇 교통</option>
+        <option>🛍️ 쇼핑</option><option>🍷 카페/술</option><option>🏨 숙박</option><option>💶 기타</option>
+      </select>
+      <input type="text" id="expName" placeholder="내용 (예: 카르보나라)" style="flex:1;min-width:140px">
+      <input type="number" id="expAmt" placeholder="금액 €" step="0.5" style="width:110px">
+      <button class="btn btn-primary" id="expAdd">추가</button>
+    </div>
+    <div style="overflow-x:auto;margin-top:12px">
+      <table>
+        <thead><tr><th>날짜</th><th>분류</th><th>내용</th><th class="num">€</th><th class="num">₩</th><th></th></tr></thead>
+        <tbody id="expBody"><tr><td colspan="6" class="muted" style="text-align:center;padding:18px">아직 지출 기록이 없어요 ✍️</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 준비물 ================= -->
+<section class="tab-panel" id="panel-packing">
+  <div class="card">
+    <h3>🎒 챙김 현황</h3>
+    <div class="bar-wrap"><div class="bar" id="packBar" style="width:0%"></div></div>
+    <div class="muted" id="packProgress">0 / 0</div>
+  </div>
+  <div class="pack-grid" id="packGrid"></div>
+  <div class="card">
+    <h3>➕ 직접 추가</h3>
+    <div class="pack-add">
+      <input type="text" id="packNew" placeholder="예: 필름 카메라">
+      <button class="btn btn-primary" id="packAddBtn">추가</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 여행정보 ================= -->
+<section class="tab-panel" id="panel-info">
+  <div class="info-grid">
+
+    <div class="card">
+      <h3>🚨 사전 예약 체크리스트</h3>
+      <p class="muted" style="margin-bottom:6px">8월 극성수기! 아래는 예약 없으면 못 들어가거나 몇 시간 줄 서는 곳이에요.</p>
+      <div id="resvList"></div>
+    </div>
+
+    <div class="card">
+      <h3>✈️ 항공 & 🏨 숙소</h3>
+      <div class="kv"><b>항공사</b><span>티웨이항공 (인천↔로마 FCO 직항, 약 14시간)</span></div>
+      <div class="kv"><b>수하물</b><span>위탁 규정 e티켓에서 확인 (초과 시 현장 요금 비쌈)</span></div>
+      <div class="kv"><b>호텔</b><span>The Hive Hotel — Via Torino 6, Roma</span></div>
+      <div class="kv"><b>위치</b><span>테르미니역 도보 약 7분 · 지하철 A선 Repubblica역 앞 · 루프탑 바 보유</span></div>
+      <div class="flight-edit">
+        <label>가는 편 (예: 8/1 인천 12:00 → 로마 19:00) — 발권 후 입력하면 저장돼요</label>
+        <input type="text" id="flightOut" placeholder="티웨이 TW*** 시간 입력">
+        <label>오는 편 (예: 8/6 로마 ??:?? → 인천 8/7 도착)</label>
+        <input type="text" id="flightIn" placeholder="티웨이 TW*** 시간 입력">
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🚇 교통 요약</h3>
+      <div class="kv"><b>공항↔시내</b><span>레오나르도 익스프레스: FCO ↔ 테르미니 32분, 약 €14</span></div>
+      <div class="kv"><b>로마 시내</b><span>1회권 €1.50 (100분) · 24h €7 · 48h €12.5 · 72h €18 — 우리 일정은 도보+1회권이면 충분</span></div>
+      <div class="kv"><b>지하철</b><span>호텔 앞 A선 Repubblica → 바티칸(Ottaviano), 스페인광장(Spagna) 한 번에</span></div>
+      <div class="kv"><b>피렌체</b><span>테르미니 ↔ 피렌체 SMN 고속열차 약 1시간 32분, 편도 €20~50 (일찍 살수록 저렴)</span></div>
+      <div class="kv"><b>택시</b><span>공식 흰색 택시만! FCO↔시내 정액 €50. 우버는 Uber Black만 있어 비쌈</span></div>
+    </div>
+
+    <div class="card">
+      <h3>🍝 미식 치트시트</h3>
+      <div class="kv"><b>로마 4대 파스타</b><span>카르보나라 · 카초 에 페페 · 아마트리치아나 · 그리치아</span></div>
+      <div class="kv"><b>식전주</b><span>아페롤 스프리츠 — 식당마다 맛이 달라서 매일 비교 시음 추천 🍹</span></div>
+      <div class="kv"><b>커피</b><span>서서 마시면(al banco) 더 쌈. 오전 이후 카푸치노는 관광객 인증(?) — 오후엔 에스프레소</span></div>
+      <div class="kv"><b>코페르토</b><span>자릿세 1인 €1~3 영수증에 붙는 게 정상. 팁은 의무 아님</span></div>
+      <div class="kv"><b>피렌체</b><span>비스테카 알라 피오렌티나(티본)는 보통 1kg 단위 — 2인 1개 딱 좋음</span></div>
+      <div class="kv"><b>물</b><span>식당 물 유료. 거리의 나소네(분수대) 식수 무료 — 물통 필수!</span></div>
+    </div>
+
+    <div class="card">
+      <h3>🆘 비상 연락처 & 안전</h3>
+      <div class="kv"><b>긴급 통합</b><span>112 (경찰·구급·소방)</span></div>
+      <div class="kv"><b>주이탈리아 대사관</b><span>+39-06-802461 (로마)</span></div>
+      <div class="kv"><b>영사콜센터</b><span>+82-2-3210-0404 (24시간)</span></div>
+      <div class="kv"><b>소매치기</b><span>테르미니역·64번 버스·지하철·트레비 앞 최다발. 가방은 앞으로, 뒷주머니 금지</span></div>
+      <div class="kv"><b>여권 분실</b><span>사본+여권사진 2매 챙겨가면 재발급 빨라요</span></div>
+      <div class="kv"><b>8월 날씨</b><span>최고 33~37°C 폭염. 한낮(13~16시)은 실내 일정 배치함. 물·선크림·모자 필수</span></div>
+    </div>
+
+    <div class="card">
+      <h3>🛍️ 쇼핑 & 택스리펀</h3>
+      <div class="kv"><b>명품</b><span>콘도티 거리 (스페인광장 앞) — Day 5 오후 배치</span></div>
+      <div class="kv"><b>중저가</b><span>코르소 거리, 갈레리아 알베르토 소르디</span></div>
+      <div class="kv"><b>가죽</b><span>피렌체 산 로렌초 시장 — 흥정 가능, Day 4</span></div>
+      <div class="kv"><b>기념품</b><span>Venchi 초콜릿, Eataly(테르미니 근처), 산타 마리아 노벨라 화장품(피렌체 본점!)</span></div>
+      <div class="kv"><b>택스리펀</b><span>한 매장 €70 이상 구매 시. 여권 지참, 공항에서 출국 전 처리(시간 여유 3시간)</span></div>
+    </div>
+
+    <div class="card">
+      <h3>🗣️ 생존 이탈리아어</h3>
+      <div class="phrase"><span>Buongiorno / Buonasera</span><i>안녕하세요 (아침/저녁)</i></div>
+      <div class="phrase"><span>Grazie (mille)</span><i>감사합니다 (정말)</i></div>
+      <div class="phrase"><span>Per favore</span><i>부탁해요</i></div>
+      <div class="phrase"><span>Il conto, per favore</span><i>계산서 주세요</i></div>
+      <div class="phrase"><span>Un tavolo per due</span><i>2명 자리 있나요</i></div>
+      <div class="phrase"><span>Da portare via</span><i>포장이요</i></div>
+      <div class="phrase"><span>Quanto costa?</span><i>얼마예요?</i></div>
+      <div class="phrase"><span>Un cono con due gusti</span><i>콘에 두 가지 맛이요 🍦</i></div>
+    </div>
+
+    <div class="card">
+      <h3>📱 유용한 앱 & 기타</h3>
+      <div class="kv"><b>기차</b><span>Trenitalia / Italo 앱 — 피렌체행 예약·탑승 QR</span></div>
+      <div class="kv"><b>지도</b><span>구글맵 오프라인 지도 미리 다운로드 (로마·피렌체)</span></div>
+      <div class="kv"><b>전압</b><span>220V C타입 — 한국 플러그 대부분 호환, 얇은 L타입 콘센트 대비 멀티어댑터 1개</span></div>
+      <div class="kv"><b>시차</b><span>한국 -7시간 (서머타임)</span></div>
+      <div class="kv"><b>입국</b><span>2026년 유럽 EES/ETIAS 시행 여부 출발 전 확인 (온라인 사전 신청제)</span></div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<footer>Roma · Firenze · Vaticano 2026 — 즐거운 여행 되세요! 🍕 체크·지출·메모는 이 브라우저에 자동 저장됩니다.</footer>
+
+<script>
+/* ============================================================
+   DATA
+============================================================ */
+const CAT = {
+  transit:{c:'#8a7a6b', l:'이동'},
+  hotel:  {c:'#3b6ea5', l:'숙소'},
+  sight:  {c:'#c2542b', l:'관광'},
+  art:    {c:'#7b5ea7', l:'미술/역사'},
+  food:   {c:'#3e7c4f', l:'식사'},
+  cafe:   {c:'#b98a2f', l:'카페/디저트'},
+  shop:   {c:'#c05286', l:'쇼핑'},
+  walk:   {c:'#5f8f6f', l:'광장/산책'},
+};
+
+/* map: 구글맵 검색 쿼리 / hours: 영업시간 / prep: 준비물 / tip: 꿀팁 / cost: 비용 / resv: 예약필수 / free: 무료 */
+const DAYS = [
+{
+  num:1, date:'8/1 (토)', title:'출발 & 로마 도착', theme:'인천 → 로마 · 체크인 · 첫 저녁',
+  items:[
+    {t:'오전', cat:'transit', name:'인천공항 출발 — 티웨이항공 로마 직항', desc:'비행 약 14시간 · 시차 -7시간. 출발 시간은 e티켓 확인 후 [여행정보] 탭에 입력해두세요.',
+     prep:'여권, e티켓, 목베개, 보조배터리(위탁 금지·기내 반입), 슬리퍼', tip:'기내 건조 대비 립밤·수분크림. 도착 후 밤까지 버텨야 시차 적응이 빨라요 — 기내에서 미리 수면 조절!'},
+    {t:'18:00', cat:'transit', name:'로마 피우미치노(FCO) 도착 · 입국심사', desc:'도착 시간은 예시 — 실제 스케줄에 맞게 조정',
+     tip:'입국 심사 줄이 길 수 있어요. 심카드는 한국에서 유심/이심 미리 준비하면 도착하자마자 사용 가능.'},
+    {t:'19:00', cat:'transit', name:'레오나르도 익스프레스 → 테르미니', desc:'32분 직행, 약 €14', map:'Fiumicino Aeroporto Train Station',
+     hours:'05:35~23:35 · 15~30분 간격', cost:'€14', tip:'탑승 전 개찰기 각인(validation) 잊지 마세요. 미각인 시 벌금!'},
+    {t:'20:00', cat:'hotel', name:'The Hive Hotel 체크인', desc:'Via Torino 6 — 테르미니역에서 도보 약 7분', map:'The Hive Hotel, Via Torino 6, Roma',
+     prep:'여권, 예약 바우처. 도시세(city tax)는 현장에서 현금/카드 결제', tip:'루프탑 바가 있는 호텔이에요! 밤에 야경 한잔은 여기서 해결 가능. 캐리어 끌 때 돌바닥 주의.'},
+    {t:'20:30', cat:'food', name:'저녁 — 숙소 근처 가볍게 + 첫 아페롤 스프리츠 🍹', desc:'테르미니~레푸블리카 인근 트라토리아 또는 피자 알 탈리오(조각피자)', map:'Piazza della Repubblica, Roma',
+     hours:'대부분 ~23:00', cost:'1인 €15~25', tip:'첫날은 무리하지 말기. 이탈리아 저녁은 19:30 이후 시작이라 이 시간에도 여유 있어요.'},
+    {t:'22:00', cat:'walk', name:'마트 조달 & 휴식', desc:'Conad/Carrefour Express에서 물·과일·간식',
+     tip:'생수 1.5L가 €0.5 수준으로 저렴. 숙소에서 짐 정리하고 내일 오픈런을 위해 일찍 취침 😴'},
+  ]
+},
+{
+  num:2, date:'8/2 (일)', title:'로마 시내 핵심 코스', theme:'트레비 오픈런 → 판테온 → 광장 산책 → 콜로세움 야경',
+  items:[
+    {t:'06:30', cat:'hotel', name:'기상 & 준비', desc:'오늘은 사진 욕심내는 날 — 새벽 출동!', tip:'해 뜨자마자가 가장 시원해요. 물통 채워서 출발.'},
+    {t:'07:00', cat:'sight', name:'트레비 분수 ⛲ — 인생샷 골든타임', desc:'로마에서 가장 사진 찍기 어려운 곳, 아침 일찍이 정답 (호텔에서 도보 15분)', map:'Fontana di Trevi, Roma',
+     hours:'24시간 개방 · 07~08시가 가장 한산', free:true, prep:'동전(등 뒤로 던지면 로마 재방문!), 삼각대는 제지될 수 있음',
+     tip:'분수에 들어가거나 걸터앉으면 벌금. 8시 넘으면 인파 폭발하니 07시 도착 목표!'},
+    {t:'08:00', cat:'cafe', name:'타짜도로 커피 ☕ — 첫 에스프레소 도전', desc:'로마 3대 커피 · 판테온 방향으로 골목 산책하며 이동 (도보 10분)', map:'La Casa del Caffè Tazza d\'Oro, Roma',
+     hours:'월~토 07:00~20:00 · 일 오전~19:00경 (변동 가능)', cost:'에스프레소 €1.2~ / 그라니타 €4~',
+     tip:'서서 마시면(al banco) 더 저렴! 여름 시그니처 "그라니타 디 카페(커피 슬러시+생크림)"도 강추.'},
+    {t:'09:00', cat:'art', name:'판테온 입장 🏛️', desc:'2천 년 된 로마 건축의 정수 — 오쿨루스(천장 구멍) 빛 내리는 오전이 예뻐요', map:'Pantheon, Roma',
+     hours:'09:00~19:00 (마지막 입장 18:30)', cost:'€5', resv:true,
+     prep:'온라인 사전 예약 권장(성수기 매진), 민소매·짧은 하의도 입장은 가능하지만 성당이니 가벼운 겉옷 추천',
+     tip:'일요일은 10:30 미사로 입장이 제한될 수 있어요 → 09시 오픈런이 안전! 라파엘로의 무덤도 내부에 있어요.'},
+    {t:'10:00', cat:'cafe', name:'지올리티 젤라토 🍦', desc:'1900년부터의 노포 — 쌀(riso) & 피스타치오 맛이 시그니처', map:'Giolitti, Via Uffici del Vicario 40, Roma',
+     hours:'07:30~24:00', cost:'콘 2가지맛 €3.5~',
+     tip:'먼저 카운터에서 계산 → 영수증 들고 젤라토 코너로! 생크림(panna) 토핑은 무료니 "콘 파나(con panna)" 외치기.'},
+    {t:'11:00', cat:'walk', name:'나보나 광장 🎨', desc:'베르니니의 4대강 분수 · 거리 화가와 버스킹', map:'Piazza Navona, Roma',
+     hours:'24시간', free:true, tip:'바로크 로마의 정수. 광장 카페는 비싸니 사진과 구경 위주로. 골목골목이 다 예뻐서 발 가는 대로 걷기 좋아요.'},
+    {t:'12:00', cat:'food', name:'안티카 살루메리아 🥖🍷 — 프로슈토 & 와인 점심', desc:'판테온 앞 살루메리아 — 이탈리아산 햄·치즈 플래터에 하우스 와인 한 잔', map:'Antica Salumeria, Piazza della Rotonda, Roma',
+     hours:'대략 09:00~21:00 (변동 가능)', cost:'플래터+와인 1인 €20 내외',
+     tip:'테라스에서 판테온 뷰 보며 프로슈토+빵+와인 조합. 무겁지 않게 — 저녁에 파스타가 기다려요!'},
+    {t:'13:30', cat:'walk', name:'캄포 데 피오리 시장 → 골목 산책', desc:'로컬 시장 구경 (향신료·기념품) 후 라르고 아르젠티나(고양이 유적) 방향', map:'Campo de\' Fiori, Roma',
+     hours:'시장 ~14:00경 마감', tip:'한낮 더위 피크 — 그늘 골목으로 천천히. 라르고 아르젠티나는 카이사르가 암살된 곳 + 지금은 고양이 보호소 🐈'},
+    {t:'15:00', cat:'sight', name:'베네치아 광장 & 조국의 제단', desc:'새하얀 대리석 "웨딩케이크" 건물 — 로마의 중심 로터리', map:'Piazza Venezia, Roma',
+     hours:'제단 외부 24시간 · 전망 엘리베이터 09:30~19:30', cost:'전망대 약 €17 (외부는 무료)', free:true,
+     tip:'더우면 안쪽 무료 구역에서 잠시 쉬어가기. 전망 엘리베이터는 콜로세움까지 보이는 뷰 맛집(선택).'},
+    {t:'16:00', cat:'art', name:'캄피돌리오 광장 & 포로 로마노 무료 전망대', desc:'미켈란젤로가 설계한 광장 — 뒤편 테라스에서 포로 로마노가 한눈에!', map:'Piazza del Campidoglio, Roma',
+     hours:'24시간', free:true,
+     tip:'포로 로마노 내부 안 들어가도 여기 전망이 최고 스팟. 계단(코르도나타)에서 사진 필수.'},
+    {t:'17:00', cat:'shop', name:'몬티 지구 골목 & 빈티지숍 🛍️', desc:'로마의 힙한 동네 — 빈티지 옷가게, 편집숍, 예쁜 골목', map:'Via del Boschetto, Monti, Roma',
+     hours:'상점 대부분 ~19:30', tip:'Via del Boschetto & Via Urbana 라인. 쇼핑 관심사 저격 동네! 콜로세움과 가까워 동선 완벽.'},
+    {t:'18:30', cat:'food', name:'저녁 — 로마 파스타 🍝 + 아페롤 스프리츠', desc:'몬티 지구 트라토리아에서 카르보나라 or 카초 에 페페', map:'Ai Tre Scalini, Via Panisperna 251, Roma',
+     hours:'보통 12:00~15:00 / 19:00~23:00', cost:'1인 €25~35',
+     prep:'인기 식당은 구글맵에서 미리 예약 추천', tip:'로마 카르보나라는 생크림 없이 계란+관찰레+페코리노가 정통. 식전주 스프리츠로 시작 🍹'},
+    {t:'20:00', cat:'sight', name:'콜로세움 야경 🌙 — 사진 왕창', desc:'일몰(~20:30) 매직아워부터 라이트업까지 — 외부 야경은 무료!', map:'Colosseo, Roma',
+     hours:'외부 24시간 (내부 입장은 별도 예약, ~19:15)', free:true,
+     tip:'포토 스팟: ① 콜로세오 지하철역 앞 ② 오피오 언덕(Parco del Colle Oppio) — 살짝 위에서 담는 뷰가 최고. 야간엔 소지품 주의!'},
+    {t:'21:30', cat:'cafe', name:'숙소 루프탑 바에서 마무리 🍸', desc:'The Hive 루프탑 or 몬티의 테라스 바에서 야경 한잔', map:'The Hive Hotel, Via Torino 6, Roma',
+     tip:'호텔 루프탑 바 이용 가능! 몬티에서 걸어와도 20분. 내일 바티칸 오픈런이니 자정 전 취침 추천.'},
+  ]
+},
+{
+  num:3, date:'8/3 (월)', title:'바티칸 시국 순례', theme:'박물관 오픈런 → 시스티나 → 성 베드로 → 트라스테베레 (월요일: 바티칸 정상 오픈!)',
+  items:[
+    {t:'07:00', cat:'cafe', name:'숙소 앞 카페 — 이탈리아식 아침', desc:'코르네토(크루아상) + 카푸치노 서서 먹기 ☕',
+     cost:'€3~4', tip:'이탈리아 아침은 단 빵+커피가 국룰. 오늘은 많이 걷는 날이니 든든히!'},
+    {t:'07:40', cat:'transit', name:'지하철 A선 Repubblica → Ottaviano', desc:'호텔 바로 앞 역에서 한 번에 · 약 20분', map:'Ottaviano Metro Station, Roma',
+     cost:'€1.50', tip:'출근시간 지하철 소매치기 최다 구간 — 가방 앞으로!'},
+    {t:'08:00', cat:'art', name:'바티칸 박물관 입장 🖼️', desc:'세계 최대 미술 컬렉션 — 벨베데레 토르소, 라오콘, 라파엘로의 방', map:'Musei Vaticani, Vaticano',
+     hours:'월~토 08:00~19:00 (입장 ~17:00) · 일요일 휴관', cost:'€20 + 예약비 €5', resv:true,
+     prep:'예약 QR, 여권, 어깨·무릎 가리는 복장(필수!), 물통',
+     tip:'예약은 공식 사이트에서 약 60일 전 오픈 — 8시 첫 슬롯이 최선. 일요일 휴관이라 오늘(월)로 배치했어요. 관람 동선은 일방통행, 화장실 미리!'},
+    {t:'10:00', cat:'art', name:'시스티나 예배당 ✨', desc:'미켈란젤로 <천지창조>·<최후의 심판> — 인생 미술 경험', map:'Cappella Sistina, Vaticano',
+     tip:'내부 사진 촬영·대화 금지. 예배당 오른쪽 뒤 "단체용 문"으로 나가면 성 베드로 대성당으로 바로 연결(줄 스킵 꿀팁, 막힐 때도 있음).'},
+    {t:'11:00', cat:'art', name:'성 베드로 대성당 ⛪', desc:'미켈란젤로의 <피에타>, 베르니니의 발다키노 — 입장 무료', map:'Basilica di San Pietro, Vaticano',
+     hours:'07:00~19:10', free:true, prep:'복장 규정 동일 (어깨·무릎)',
+     tip:'보안검색 줄이 있어요. 피에타는 입구 오른쪽 첫 예배당!'},
+    {t:'12:00', cat:'sight', name:'쿠폴라(돔) 등반 🌇', desc:'로마 최고의 전망 — 성 베드로 광장이 열쇠 모양으로 내려다보여요', map:'Cupola di San Pietro, Vaticano',
+     hours:'07:30~18:00경', cost:'엘리베이터+계단 320개 €10 / 전체 계단 551개 €8',
+     tip:'폐소공포 있으면 비추(꼭대기 구간 좁음). 체력 아끼려면 엘리베이터 옵션! 광장에서 물 리필 가능.'},
+    {t:'13:00', cat:'food', name:'점심 — 보르고 피오 지구', desc:'바티칸 옆 골목 동네 — 테이크아웃 생파스타나 트라토리아', map:'Borgo Pio, Roma',
+     hours:'12:00~15:00', cost:'€10~20', tip:'관광지 코앞치고 합리적인 동네. 저렴하게는 생파스타 테이크아웃(€7~10)도 훌륭해요.'},
+    {t:'14:30', cat:'sight', name:'산탄젤로 성 & 천사의 다리 📸', desc:'베르니니의 천사상이 늘어선 로마 최고 포토 다리', map:'Ponte Sant\'Angelo, Roma',
+     hours:'다리 24시간 · 성 내부는 월요일 휴관 → 오늘은 외관+다리', free:true,
+     tip:'다리에서 성 베드로 돔 배경 사진이 정석 구도. 내부는 월요일 휴관이지만 사실 외관이 하이라이트!'},
+    {t:'15:30', cat:'cafe', name:'젤라토 & 그늘 휴식 🍨', desc:'한낮 피크 — Gelateria del Teatro(장미/샐비어 등 독특한 맛)', map:'Gelateria del Teatro, Via dei Coronari 65, Roma',
+     hours:'11:00~22:00경', cost:'€3.5~', tip:'가는 길인 Via dei Coronari가 로마에서 손꼽히게 예쁜 골목 — 앤티크 상점 구경.'},
+    {t:'16:30', cat:'walk', name:'테베레 강변 따라 트라스테베레로', desc:'강변 산책 30분 or 지치면 버스/택시 10분', map:'Trastevere, Roma',
+     tip:'여름 저녁 강변엔 "Lungo il Tevere" 축제 노점·팝업바가 깔려요. 해 지기 전이라면 그늘 쪽 강둑으로!'},
+    {t:'17:00', cat:'walk', name:'트라스테베레 골목 산책', desc:'로마에서 가장 사랑스러운 동네 — 담쟁이 골목, 산타 마리아 인 트라스테베레 성당', map:'Basilica di Santa Maria in Trastevere, Roma',
+     hours:'성당 07:30~21:00', free:true, tip:'성당 내부 황금 모자이크가 숨은 명작. 골목 자체가 포토존이라 카메라 배터리 체크!'},
+    {t:'19:00', cat:'food', name:'저녁 — 트라스테베레 트라토리아 🍷', desc:'아마트리치아나, 튀긴 아티초크(카르치오피), 살팀보카 + 하우스 와인', map:'Tonnarello, Via della Paglia 1, Roma',
+     hours:'대부분 12:00~23:00', cost:'1인 €25~40', prep:'인기집은 웨이팅 — 오픈 직후나 예약 추천',
+     tip:'로마 로컬 미식의 성지. 아페롤 스프리츠 2일차 비교 시음도 잊지 말기 🍹'},
+    {t:'21:00', cat:'walk', name:'테베레 강변 야경 & 여름밤 축제', desc:'티베리나 섬 주변 강변 노점·바 구경', map:'Isola Tiberina, Roma', free:true,
+     tip:'여름 한정 낭만. 다리 위에서 보는 야경도 예뻐요.'},
+    {t:'22:30', cat:'transit', name:'숙소 복귀', desc:'버스 or 택시 (~15분)', tip:'밤 버스는 배차 김 — 2인이면 택시(€10~15)가 편해요. 내일은 피렌체 새벽 기차!'},
+  ]
+},
+{
+  num:4, date:'8/4 (화)', title:'피렌체 당일치기', theme:'르네상스의 심장 — 두오모 · 우피치 · 가죽시장 · 티본 스테이크 (화요일: 우피치 오픈!)',
+  items:[
+    {t:'06:30', cat:'hotel', name:'기상 → 테르미니역 도보 7분', desc:'호텔 위치 최강 활용하는 날!', prep:'기차표 QR, 여권, 선크림, 물통. 짐은 가볍게',
+     tip:'역 안 Venchi나 카페에서 아침 조달 가능.'},
+    {t:'07:20', cat:'transit', name:'고속열차 로마 → 피렌체 SMN 🚄', desc:'Frecciarossa/Italo 약 1시간 32분', map:'Roma Termini',
+     cost:'편도 €20~50 (조기예약 필수!)', resv:true, tip:'좌석 지정제라 예약 필수. 이탈로가 보통 조금 더 저렴. 진행 방향 왼쪽 자리에서 토스카나 풍경 🌾'},
+    {t:'09:00', cat:'walk', name:'피렌체 도착 → 두오모까지 도보 10분', desc:'산타 마리아 노벨라역에서 구시가로', map:'Firenze Santa Maria Novella',
+     tip:'피렌체 구시가는 전부 도보권 — 오늘 교통비 0원!'},
+    {t:'09:30', cat:'art', name:'두오모 광장 — 산타 마리아 델 피오레 🏰', desc:'브루넬레스키의 붉은 돔, 조토의 종탑, 세례당 "천국의 문"', map:'Cattedrale di Santa Maria del Fiore, Firenze',
+     hours:'대성당 내부 10:15~15:45 (무료) · 광장 24시간', free:true,
+     tip:'외관의 흰색·초록·분홍 대리석이 하이라이트라 밖에서만 봐도 충분히 감동. 아침 빛에 사진이 제일 잘 나와요.'},
+    {t:'10:30', cat:'sight', name:'(옵션) 쿠폴라 or 조토의 종탑 등반', desc:'피렌체 전경 — 쿠폴라는 예약 필수, 종탑은 상대적으로 여유', map:'Campanile di Giotto, Firenze',
+     hours:'08:15~18:45경', cost:'Brunelleschi Pass €30 (돔+종탑+세례당 등 통합)', resv:true,
+     tip:'쿠폴라 등반 시간대 예약이 꽉 차면 종탑으로 대체 — 오히려 "돔이 보이는 뷰"는 종탑이 승자!'},
+    {t:'11:30', cat:'shop', name:'산 로렌초 가죽시장 🛍️', desc:'가죽 재킷·가방·벨트 노점 — 흥정 필수!', map:'Mercato di San Lorenzo, Firenze',
+     hours:'09:00~19:00경 (노점)', tip:'첫 부르는 값의 60~70%부터 흥정 시작. 진짜 가죽 확인: 냄새+단면. 옆 중앙시장 건물 1층은 식재료 천국.'},
+    {t:'12:30', cat:'food', name:'점심 — 중앙시장 2층 푸드코트 or 람프레도토', desc:'피렌체 명물 곱창버거 람프레도토(€5) 도전 or 푸드코트에서 골라먹기', map:'Mercato Centrale, Firenze',
+     hours:'푸드코트 ~24:00 · 노점 점심시간', cost:'€5~15',
+     tip:'미식 모험 코스! 부담스러우면 같은 건물 파스타·피자 코너로. 시원한 실내라 한낮 피하기도 좋아요.'},
+    {t:'14:00', cat:'art', name:'우피치 미술관 🎨 — 르네상스의 정수', desc:'보티첼리 <비너스의 탄생>·<봄>, 다빈치 <수태고지>, 미켈란젤로, 카라바조…', map:'Galleria degli Uffizi, Firenze',
+     hours:'화~일 08:15~18:30 · 월요일 휴관', cost:'€25 + 예약비 €4', resv:true,
+     prep:'공식 사이트(B-ticket) 예약 필수 — 8월은 몇 주 전 매진, 큰 가방 물품보관소',
+     tip:'월요일 휴관이라 화요일(오늘)로 배치! 하이라이트만 봐도 2시간. 10·11·35번 방(보티첼리)은 꼭. 창문에서 폰테 베키오 뷰도 놓치지 마세요.'},
+    {t:'16:30', cat:'walk', name:'시뇨리아 광장 & 베키오 궁전', desc:'다비드상(복제) · 넵튠 분수 · 야외 조각 갤러리(로자 데이 란치)', map:'Piazza della Signoria, Firenze',
+     hours:'24시간', free:true, tip:'로자 데이 란치는 무료 야외 조각미술관 — 첼리니의 페르세우스 진품이 그냥 서 있어요.'},
+    {t:'17:00', cat:'sight', name:'폰테 베키오 🌉', desc:'아르노 강 위 금세공 상점 다리 — 피렌체의 상징', map:'Ponte Vecchio, Firenze',
+     hours:'24시간', free:true, tip:'다리 위보다 옆 다리(Ponte Santa Trinita)에서 찍는 폰테 베키오가 진짜 포토스팟!'},
+    {t:'17:45', cat:'walk', name:'미켈란젤로 광장 🌅', desc:'피렌체 전경 파노라마 — 두오모부터 아르노강까지 한눈에', map:'Piazzale Michelangelo, Firenze',
+     hours:'24시간', free:true, tip:'도보 30분(오르막) or 버스. 일몰(20:40경)까지 있으면 최고지만 기차 시간과 트레이드오프 — 낮 전경도 충분히 멋져요.'},
+    {t:'19:00', cat:'food', name:'저녁 — 비스테카 알라 피오렌티나 🥩', desc:'키안티 와인과 티본 스테이크 (보통 1kg~, 2인 셰어)', map:'Trattoria Dall\'Oste, Firenze',
+     hours:'~22:30', cost:'스테이크 1kg €50~60 + 와인', prep:'인기집 예약 추천 (구글맵/전화)',
+     tip:'레어~미디엄레어가 기본(웰던 주문하면 슬퍼하십니다). 산타 마리아 노벨라 화장품 본점이 근처 — 저녁 전 잠깐 들르기 가능!'},
+    {t:'20:45', cat:'transit', name:'SMN역 이동 → 로마행 열차', desc:'저녁 식당에서 역까지 도보 10~15분', map:'Firenze Santa Maria Novella',
+     tip:'21시대 열차 예약해두기. 플랫폼은 출발 10분 전쯤 전광판에 떠요.'},
+    {t:'21:10', cat:'transit', name:'고속열차 피렌체 → 로마 🚄', desc:'약 1시간 32분 — 꿀잠 타임', cost:'편도 €20~50', resv:true, tip:'테르미니 도착 후 호텔까지 도보 7분. 밤 역 주변 소지품 주의!'},
+    {t:'23:00', cat:'hotel', name:'숙소 복귀 & 휴식', desc:'수고했어요! 내일은 늦잠 살짝 OK', tip:'가죽시장 전리품 정리하고 택스리펀 영수증 모아두기.'},
+  ]
+},
+{
+  num:5, date:'8/5 (수)', title:'스페인 광장 · 보르게세 · 쇼핑', theme:'로마의 휴일 코스 → 공원 피크닉 → 폼피 티라미수 → 쇼핑 → 마지막 밤',
+  items:[
+    {t:'07:00', cat:'cafe', name:'숙소 앞 카페 — 빵 & 커피', desc:'느긋하게 이탈리아식 아침', cost:'€3~4', tip:'오늘은 걷기 반, 쇼핑 반! 편한 신발+예쁜 옷 조합으로.'},
+    {t:'08:00', cat:'sight', name:'스페인 광장 — 아침 첫 코스 🎬', desc:'<로마의 휴일> 오드리 헵번 계단 — 아침이라 인파 없이 계단샷 가능!', map:'Piazza di Spagna, Roma',
+     hours:'24시간', free:true, prep:'지하철 A선 Spagna역 or 트레비 경유 도보 20분',
+     tip:'계단에 앉으면 벌금(최대 €400)이니 서서·걸으며 찍기! 아래 바르카차 분수와 함께 담는 구도 추천.'},
+    {t:'08:40', cat:'walk', name:'콘도티 거리 쇼윈도 산책', desc:'오픈 전 명품거리 — 한산할 때 눈도장', map:'Via dei Condotti, Roma',
+     hours:'매장 대부분 10:00 오픈', tip:'지금은 눈팅, 구매는 오후에! 동선상 두 번 지나가게 짜뒀어요.'},
+    {t:'09:00', cat:'walk', name:'핀초 언덕 전망대 🌿', desc:'올라가는 길부터 예쁨 — 포폴로 광장과 성 베드로 돔까지 보이는 뷰', map:'Terrazza del Pincio, Roma',
+     hours:'24시간', free:true, tip:'오전엔 순광이라 사진이 잘 나와요. 버스킹은 주로 해질녘 — 낭만은 뷰로 충전! 내려가서 포폴로 광장 쌍둥이 성당도 잠깐.'},
+    {t:'10:00', cat:'walk', name:'보르게세 공원 피크닉 🧺', desc:'로마의 센트럴파크 — 호수(라게토)에서 보트 구경, 꽃·간식 사서 나무 그늘 피크닉', map:'Laghetto di Villa Borghese, Roma',
+     hours:'해 뜰 때~해 질 때', free:true, prep:'피크닉 간식(오는 길 카페/마켓), 돗자리 대용 스카프',
+     tip:'보트는 20분에 €4 — 안 타고 호수 옆 신전 뷰만 봐도 충분히 낭만. 자전거·전동킥보드 대여도 있어요.'},
+    {t:'11:00', cat:'art', name:'보르게세 미술관 🖼️ (강력 추천 옵션)', desc:'베르니니 <아폴로와 다프네>·<프로세르피나의 납치>, 카라바조 — 미술 덕후 필수 코스', map:'Galleria Borghese, Roma',
+     hours:'화~일 09:00~19:00 · 월 휴관 · 2시간 타임슬롯 완전 예약제', cost:'€15 + 예약비', resv:true,
+     tip:'초안에 없었지만 미술/역사 관심사라면 로마 1티어 미술관이라 추가했어요! 예약 실패 시 이 시간은 공원 여유+낮잠으로 대체.'},
+    {t:'13:15', cat:'food', name:'점심 — 스페인 광장 근처 가볍게', desc:'파스티피치오(테이크아웃 생파스타 €5) or 근처 트라토리아', map:'Pastificio Guerra, Via della Croce 8, Roma',
+     hours:'13:00~ (파스티피치오는 점심 한정)', cost:'€5~15', tip:'현지인 줄 서는 €5 파스타 맛집 — 오늘의 파스타 2종 중 선택. 쇼핑 전 가볍게가 딱!'},
+    {t:'14:00', cat:'cafe', name:'폼피 티라미수 🍰 — 로마 3대 티라미수', desc:'클래식 + 딸기, 두 개 다 도전 (2인이니까 가능!)', map:'Pompi, Via della Croce 82, Roma',
+     hours:'10:30~21:30경', cost:'개당 €5 내외', tip:'테이크아웃 컵 형태라 근처 계단·그늘에서 먹기 좋아요. 피스타치오 맛도 숨은 강자.'},
+    {t:'14:30', cat:'shop', name:'본격 쇼핑 타임 🛍️', desc:'콘도티(명품) → 코르소 거리(자라·중저가) → 갈레리아 알베르토 소르디(아케이드)', map:'Via del Corso, Roma',
+     hours:'매장 10:00~19:30 (일부 ~20:00)', prep:'여권 (택스리펀 서류 작성에 필요!)',
+     tip:'한 매장 €70 이상이면 택스리펀 — 매장에서 서류 받고 공항에서 처리. 갈레리아 알베르토 소르디는 에어컨 피난처로도 최고.'},
+    {t:'17:00', cat:'hotel', name:'호텔에 쇼핑백 두고 휴식 😌', desc:'한낮 피크 피해 재충전', tip:'택스리펀 서류·영수증 한 봉투에 정리해두면 공항에서 편해요.'},
+    {t:'18:30', cat:'food', name:'마지막 로마 저녁 만찬 🍷', desc:'몬티 지구에서 못 먹어본 파스타 도장깨기 (그리치아·아마트리치아나) + 스프리츠 파이널', map:'La Taverna dei Fori Imperiali, Roma',
+     hours:'19:00~23:00 (수요일 휴무인 곳도 있으니 예약 시 확인)', cost:'1인 €25~40',
+     tip:'마지막 밤이니 티라미수·와인까지 풀코스로! 3일간의 아페롤 스프리츠 최종 우승집 결정전 🏆'},
+    {t:'20:30', cat:'sight', name:'트레비 분수 야경 ⛲🌙', desc:'낮과 완전 다른 분위기 — 조명 켜진 트레비 재방문', map:'Fontana di Trevi, Roma',
+     hours:'24시간', free:true, tip:'밤에도 사람은 있지만 조명빨이 미쳤어요. 포리 임페리알리 거리로 걸으면 콜로세움 라이트업도 한 번 더!'},
+    {t:'22:00', cat:'hotel', name:'루프탑 한잔 & 짐 정리 🧳', desc:'The Hive 루프탑에서 로마의 마지막 밤', tip:'캐리어 미리 싸두기 — 내일 아침이 편해져요. 기내 반입 액체류(향수·화장품) 위탁짐으로!'},
+  ]
+},
+{
+  num:6, date:'8/6 (목)', title:'아쉬운 출국', theme:'마지막 아침 → 기념품 → 공항 · 택스리펀',
+  items:[
+    {t:'08:00', cat:'hotel', name:'기상 & 짐 최종 정리', desc:'여권·지갑·기내 필수품은 손가방으로 분리', tip:'호텔 방 구석구석 충전기 체크! (제일 많이 두고 오는 물건 1위)'},
+    {t:'09:00', cat:'cafe', name:'마지막 아침 & 기념품 쇼핑', desc:'근처 카페 마지막 카푸치노 → 테르미니 근처 기념품 (Venchi 초콜릿, 파스타·올리브오일)', map:'Mercato Centrale Roma, Via Giolitti 36, Roma',
+     hours:'테르미니역 상점 07:00~22:00', tip:'테르미니역 안 메르카토 첸트랄레·Venchi에서 선물 원스톱. 올리브오일·와인은 위탁짐으로!'},
+    {t:'10:30', cat:'hotel', name:'체크아웃', desc:'출발 시간에 따라 조정 — 공항엔 이륙 3시간 전 도착 목표', prep:'도시세 정산, 택스리펀 서류 봉투',
+     tip:'항공편이 오후 늦으면 짐 맡기고(호텔 보관 가능) 근처 산타 마리아 마조레 대성당(도보 10분, 무료) 하나 더 봐도 좋아요.'},
+    {t:'11:00', cat:'transit', name:'레오나르도 익스프레스 → FCO 공항', desc:'테르미니에서 32분', map:'Roma Termini', cost:'€14', tip:'각인 잊지 말기! 공항까지 여유 있게.'},
+    {t:'12:00', cat:'transit', name:'공항 도착 — 택스리펀 & 체크인', desc:'① 택스리펀 (전자검증 or 세관 도장) → ② 체크인 → ③ 보안검색',
+     prep:'여권, 택스리펀 서류+영수증, 구매 물품(검사 대비 캐리어 맨 위에)',
+     tip:'성수기 택스리펀 줄이 길어요 — 3시간 전 도착 필수. 환급은 카드가 수수료 유리.'},
+    {t:'오후', cat:'transit', name:'티웨이항공 로마 → 인천 ✈️', desc:'출발 시간 e티켓 확인 (한국 도착 8/7)',
+     tip:'Arrivederci, Roma! 🇮🇹 면세점 최후의 쇼핑 찬스. 기내에서 사진 정리하며 여행 마무리 📸'},
+  ]
+},
+];
+
+/* ===== 예상 경비 (1인) ===== */
+const ESTIMATES = [
+  ['✈️ 항공', '티웨이 인천↔로마 왕복 (시기별 변동)', 1100000, true],
+  ['🏨 숙박', 'The Hive Hotel 5박 ÷ 2인', 600000, true],
+  ['🍝 식비', '6일 × 약 €55 (아침 간단·점심·저녁·젤라토)', 330, false],
+  ['🎫 입장료', '바티칸 €25 · 우피치 €29 · 판테온 €5 · 쿠폴라 €10 · 보르게세 €17 · (콜로세움 내부 시 +€18)', 90, false],
+  ['🚄 피렌체 왕복', '고속열차 조기예약 기준', 60, false],
+  ['🚇 시내·공항 교통', '레오나르도 익스프레스 왕복 €28 + 지하철·버스', 45, false],
+  ['💶 예비비', '팁·코페르토·긴급 상황', 50, false],
+];
+
+/* ===== 준비물 ===== */
+const PACKING = {
+  '📄 필수 서류': [
+    ['여권 (유효기간 6개월+)', '사본 1부 + 여권사진 2매 별도 보관'],
+    ['항공권 e티켓 (티웨이)', '모바일+캡처 저장'],
+    ['호텔 바우처 (The Hive Hotel)', ''],
+    ['각종 예약 확인서 QR', '바티칸·우피치·기차·콜로세움 — 오프라인 저장 필수'],
+    ['여행자보험 증서', '휴대품 도난 보장 포함 추천'],
+    ['트래블카드/신용카드 2장', '컨택리스 되는 걸로 (분산 보관)'],
+    ['유로 현금 소액', '€100~200 (시장·코페르토·팁용)'],
+    ['EES/ETIAS 확인', '2026년 시행 여부 출발 전 체크'],
+  ],
+  '🔌 전자기기': [
+    ['C타입 어댑터 / 멀티어댑터', '이탈리아 220V — L타입 3핀 콘센트 대비'],
+    ['보조배터리', '위탁 금지! 기내 반입'],
+    ['유심 or 이심 (eSIM)', '한국에서 미리 구매·설치'],
+    ['카메라 + 충전기 + 여분 SD', '사진 왕창 찍는 여행 📸'],
+    ['멀티탭 (2인 1개)', '호텔 콘센트 부족 대비'],
+  ],
+  '👗 의류 · 신발': [
+    ['바티칸용 옷 (어깨·무릎 가림)', '민소매+숏팬츠면 입장 거부! 얇은 스카프로 대체 가능'],
+    ['쿠션 좋은 운동화', '돌바닥 하루 2만보 — 새 신발 금지'],
+    ['얇은 겉옷 1개', '성당·기차 에어컨 대비'],
+    ['모자 + 선글라스', '8월 로마 햇빛 실화임'],
+    ['여름옷 5~6벌 + 저녁용 예쁜 옷', '광장 야경 사진용 😎'],
+  ],
+  '☀️ 여름 · 건강': [
+    ['선크림 (SPF50)', '수시로 덧바르기'],
+    ['물통 (접이식 추천)', '로마 나소네 식수대에서 무한 리필'],
+    ['휴대용 선풍기/쿨링시트', '한낮 33~37°C'],
+    ['상비약', '소화제·지사제·해열진통제·밴드·모기기피제'],
+    ['손소독제 & 물티슈', '테이크아웃 음식 먹을 때'],
+  ],
+  '🔒 소매치기 대비': [
+    ['앞으로 메는 크로스백 (지퍼)', '백팩은 앞으로 돌려 메기'],
+    ['가방 자물쇠 / 캐리어 자물쇠', '기차 짐칸·숙소용'],
+    ['에어태그 (캐리어+가방)', '수하물 분실 대비'],
+    ['분산용 보조지갑', '현금·카드 나눠 보관'],
+  ],
+  '🧳 기타': [
+    ['접이식 우산', '여름 소나기 대비'],
+    ['지퍼백·에코백', '시장 쇼핑 + 기내 액체류 정리'],
+    ['목베개·수면안대·귀마개', '비행 14시간 생존템'],
+    ['빨래용 지퍼백/세제 소량', '5박 6일 옷 관리'],
+    ['돗자리 대용 얇은 스카프', '보르게세 공원 피크닉용 🧺'],
+  ],
+};
+
+/* ===== 예약 체크리스트 ===== */
+const RESERVATIONS = [
+  ['바티칸 박물관 + 시스티나', '공식 museivaticani.va — 약 60일 전 오픈, 8시 첫 슬롯 목표 (8/3 월 방문)', 'D-60부터'],
+  ['우피치 미술관', '공식 B-ticket — 8월은 수 주 전 매진 (8/4 화 방문)', '최대한 빨리'],
+  ['로마↔피렌체 고속열차', 'Trenitalia/Italo — 빨리 살수록 반값 (8/4 화 07시대·21시대)', '최대한 빨리'],
+  ['보르게세 미술관 (옵션)', '완전 예약제 2시간 슬롯 — galleriaborghese.it (8/5 수 11시)', 'D-30 전후'],
+  ['판테온', '공식 사이트 €5 — 일요일 미사 시간 피해 09시 (8/2 일)', 'D-14면 충분'],
+  ['콜로세움 내부 (옵션)', '야경은 외부 무료라 필수 아님. 내부 원하면 공식 사이트 D-30 오픈 즉시', '원할 경우만'],
+  ['두오모 쿠폴라 등반 (옵션)', 'Brunelleschi Pass — 등반 시간 지정제 (8/4 화)', '원할 경우만'],
+  ['인기 식당 2~3곳', '트라스테베레·몬티·피렌체 스테이크 — 구글맵 예약', 'D-7 전후'],
+];
+
+/* ============================================================
+   STATE (localStorage)
+============================================================ */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('rome26_'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('rome26_'+k, JSON.stringify(v)); }catch(e){} }
+};
+let state = {
+  checks: store.get('checks', {}),
+  packs: store.get('packs', {}),
+  customPacks: store.get('customPacks', []),
+  expenses: store.get('expenses', []),
+  rate: store.get('rate', 1600),
+  resv: store.get('resv', {}),
+  flightOut: store.get('flightOut',''),
+  flightIn: store.get('flightIn',''),
+};
+let curDay = 0, mapDay = 0;
+
+/* ============================================================
+   HELPERS
+============================================================ */
+const $ = s => document.querySelector(s);
+const won = n => '₩' + Math.round(n).toLocaleString('ko-KR');
+const eur = n => '€' + (+n).toLocaleString('en', {maximumFractionDigits:1});
+const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const gmapSearch = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+const gmapEmbed  = q => 'https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&z=15&hl=ko&output=embed';
+const gmapRoute  = qs => 'https://www.google.com/maps/dir/' + qs.map(encodeURIComponent).join('/') + '?travelmode=walking';
+
+/* ===== D-day ===== */
+(function(){
+  const start = new Date('2026-08-01T00:00:00'), end = new Date('2026-08-06T23:59:59');
+  const now = new Date(); const d = Math.ceil((start - now) / 86400000);
+  let txt;
+  if (now > end) txt = '여행 완료! 🎉 추억 정리 중';
+  else if (d > 0) txt = `✈️ 출발까지 D-${d}`;
+  else { const dayN = Math.floor((now - start)/86400000) + 1; txt = `🇮🇹 여행 ${dayN}일차 진행 중!`; }
+  $('#dday').textContent = txt;
+})();
+
+/* ============================================================
+   ITINERARY
+============================================================ */
+function renderDayTabs(containerId, active, onClick){
+  const el = document.getElementById(containerId);
+  el.innerHTML = DAYS.map((d,i)=>`
+    <button class="day-tab ${i===active?'active':''}" data-i="${i}">
+      <div class="d-num">DAY ${d.num}</div><div class="d-date">${d.date}</div>
+    </button>`).join('');
+  el.querySelectorAll('.day-tab').forEach(b=>b.onclick=()=>onClick(+b.dataset.i));
+}
+
+function renderItinerary(){
+  renderDayTabs('dayTabs', curDay, i=>{curDay=i; renderItinerary();});
+  const d = DAYS[curDay];
+  $('#dayHead').innerHTML = `<h2>DAY ${d.num} · ${d.title}</h2><div class="theme">${d.date} — ${d.theme}</div>`;
+  $('#timeline').innerHTML = d.items.map((it,idx)=>{
+    const key = `${curDay}-${idx}`, done = !!state.checks[key], c = CAT[it.cat];
+    const badges = [
+      `<span class="badge" style="background:${c.c}18;color:${c.c}">${c.l}</span>`,
+      it.resv ? '<span class="badge b-resv">예약 필수</span>' : '',
+      it.free ? '<span class="badge b-free">무료</span>' : '',
+    ].join('');
+    const details = [
+      it.hours && `<div class="detail-row"><span class="ico">🕐</span><span><b>영업시간</b> · ${esc(it.hours)}</span></div>`,
+      it.cost  && `<div class="detail-row"><span class="ico">💶</span><span><b>비용</b> · ${esc(it.cost)}</span></div>`,
+      it.prep  && `<div class="detail-row"><span class="ico">🎒</span><span><b>준비물</b> · ${esc(it.prep)}</span></div>`,
+      it.tip   && `<div class="detail-row"><span class="ico">💡</span><span>${esc(it.tip)}</span></div>`,
+    ].filter(Boolean).join('');
+    const links = it.map ? `<div class="tl-links"><a class="maplink" target="_blank" rel="noopener" href="${gmapSearch(it.map)}">📍 구글맵에서 보기</a></div>` : '';
+    return `
+    <div class="tl-item">
+      <div class="tl-time">${it.t}</div>
+      <div class="tl-dot" style="--cat:${c.c}"></div>
+      <div class="tl-card ${done?'done':''}" data-key="${key}">
+        <div class="tl-top">
+          <input type="checkbox" class="tl-check" ${done?'checked':''}>
+          <div class="tl-main">
+            <span class="tl-title">${esc(it.name)}</span>
+            <span class="tl-badges">${badges}</span>
+            <div class="tl-desc">${esc(it.desc)}</div>
+            ${(details||links) ? `<button class="toggle-detail">상세 정보 ▾</button><div class="tl-detail">${details}${links}</div>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  $('#timeline').querySelectorAll('.tl-card').forEach(card=>{
+    card.querySelector('.tl-check').onchange = e=>{
+      state.checks[card.dataset.key] = e.target.checked;
+      store.set('checks', state.checks);
+      card.classList.toggle('done', e.target.checked);
+    };
+    const tg = card.querySelector('.toggle-detail');
+    if (tg) tg.onclick = ()=>{
+      card.classList.toggle('open');
+      tg.textContent = card.classList.contains('open') ? '상세 정보 ▴' : '상세 정보 ▾';
+    };
+  });
+}
+
+/* ============================================================
+   MAP
+============================================================ */
+function renderMap(){
+  renderDayTabs('mapDayTabs', mapDay, i=>{mapDay=i; renderMap();});
+  const places = DAYS[mapDay].items.filter(it=>it.map);
+  const list = $('#placeList');
+  list.innerHTML = places.length ? places.map((p,i)=>`
+    <button class="place-item ${i===0?'active':''}" data-i="${i}" style="--cat:${CAT[p.cat].c}">
+      <span class="num">${i+1}</span>
+      <span style="flex:1;min-width:0">${esc(p.name)}<small>${p.t} · ${CAT[p.cat].l}</small></span>
+    </button>`).join('') : '<p class="muted">이 날은 지도에 표시할 장소가 없어요.</p>';
+  if (places.length){
+    $('#mapFrame').src = gmapEmbed(places[0].map);
+    list.querySelectorAll('.place-item').forEach(b=>b.onclick=()=>{
+      list.querySelectorAll('.place-item').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      $('#mapFrame').src = gmapEmbed(places[+b.dataset.i].map);
+    });
+    $('#routeLink').href = gmapRoute(places.map(p=>p.map));
+    $('#routeLink').style.display = '';
+  } else {
+    $('#mapFrame').src = gmapEmbed('Roma, Italia');
+    $('#routeLink').style.display = 'none';
+  }
+}
+
+/* ============================================================
+   BUDGET
+============================================================ */
+function renderEstimates(){
+  const r = state.rate;
+  let total = 0;
+  $('#estimateBody').innerHTML = ESTIMATES.map(([name, desc, amt, isKrw])=>{
+    const krw = isKrw ? amt : amt * r;
+    total += krw;
+    return `<tr><td>${name}</td><td class="muted">${desc}</td><td class="num">${isKrw ? won(amt) : `${eur(amt)} ≈ ${won(krw)}`}</td></tr>`;
+  }).join('');
+  $('#estimateTotal').textContent = '약 ' + won(total);
+}
+
+function renderExpenses(){
+  const r = state.rate, list = state.expenses;
+  const total = list.reduce((s,e)=>s+e.amt, 0);
+  $('#spentEur').textContent = eur(total);
+  $('#spentKrw').textContent = won(total*r);
+  $('#spentPer').textContent = won(total*r/2);
+  const byDay = {};
+  list.forEach(e=>byDay[e.day]=(byDay[e.day]||0)+e.amt);
+  const top = Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
+  $('#spentToday').textContent = top ? `${top[0]} · ${eur(top[1])}` : '€0';
+  $('#expBody').innerHTML = list.length ? list.map((e,i)=>`
+    <tr><td>${esc(e.day)}</td><td>${esc(e.cat)}</td><td>${esc(e.name)}</td>
+    <td class="num">${eur(e.amt)}</td><td class="num">${won(e.amt*r)}</td>
+    <td><button class="del-btn" data-i="${i}">✕</button></td></tr>`).join('')
+    : '<tr><td colspan="6" class="muted" style="text-align:center;padding:18px">아직 지출 기록이 없어요 ✍️</td></tr>';
+  $('#expBody').querySelectorAll('.del-btn').forEach(b=>b.onclick=()=>{
+    state.expenses.splice(+b.dataset.i,1);
+    store.set('expenses', state.expenses);
+    renderExpenses();
+  });
+}
+
+function initBudget(){
+  $('#expDay').innerHTML = DAYS.map(d=>`<option>DAY ${d.num} (${d.date})</option>`).join('');
+  $('#rateInput').value = state.rate;
+  $('#rateInput').oninput = e=>{
+    state.rate = +e.target.value || 1600;
+    store.set('rate', state.rate);
+    renderEstimates(); renderExpenses();
+  };
+  $('#expAdd').onclick = ()=>{
+    const name = $('#expName').value.trim(), amt = +$('#expAmt').value;
+    if (!name || !amt) { alert('내용과 금액을 입력해주세요!'); return; }
+    state.expenses.push({day:$('#expDay').value.split(' (')[0], cat:$('#expCat').value, name, amt});
+    store.set('expenses', state.expenses);
+    $('#expName').value=''; $('#expAmt').value='';
+    renderExpenses();
+  };
+  renderEstimates(); renderExpenses();
+}
+
+/* ============================================================
+   PACKING
+============================================================ */
+function renderPacking(){
+  const grid = $('#packGrid');
+  let total=0, done=0, html='';
+  const renderItems = (items, catKey) => items.map(([name, tip], i)=>{
+    const key = `${catKey}-${i}`, ck = !!state.packs[key];
+    total++; if (ck) done++;
+    return `<label class="pack-item ${ck?'checked':''}">
+      <input type="checkbox" data-key="${key}" ${ck?'checked':''}>
+      <span>${esc(name)}${tip?`<span class="tip">${esc(tip)}</span>`:''}</span>
+    </label>`;
+  }).join('');
+  for (const [cat, items] of Object.entries(PACKING)){
+    html += `<div class="card pack-cat"><h4>${cat}<span class="cnt">${items.length}개</span></h4>${renderItems(items, cat)}</div>`;
+  }
+  if (state.customPacks.length){
+    html += `<div class="card pack-cat"><h4>⭐ 직접 추가<span class="cnt">${state.customPacks.length}개</span></h4>` +
+      state.customPacks.map((name,i)=>{
+        const key = `custom-${i}`, ck = !!state.packs[key];
+        total++; if (ck) done++;
+        return `<label class="pack-item ${ck?'checked':''}">
+          <input type="checkbox" data-key="${key}" ${ck?'checked':''}>
+          <span style="flex:1">${esc(name)}</span>
+          <button class="del-btn" data-ci="${i}">✕</button>
+        </label>`;
+      }).join('') + '</div>';
+  }
+  grid.innerHTML = html;
+  $('#packBar').style.width = total ? (done/total*100)+'%' : '0%';
+  $('#packProgress').textContent = `${done} / ${total} 챙김 완료`;
+  grid.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.onchange=()=>{
+    state.packs[cb.dataset.key] = cb.checked;
+    store.set('packs', state.packs);
+    renderPacking();
+  });
+  grid.querySelectorAll('.del-btn').forEach(b=>b.onclick=e=>{
+    e.preventDefault();
+    state.customPacks.splice(+b.dataset.ci,1);
+    store.set('customPacks', state.customPacks);
+    renderPacking();
+  });
+}
+function initPacking(){
+  $('#packAddBtn').onclick = ()=>{
+    const v = $('#packNew').value.trim();
+    if (!v) return;
+    state.customPacks.push(v);
+    store.set('customPacks', state.customPacks);
+    $('#packNew').value='';
+    renderPacking();
+  };
+  $('#packNew').onkeydown = e=>{ if(e.key==='Enter') $('#packAddBtn').click(); };
+  renderPacking();
+}
+
+/* ============================================================
+   INFO
+============================================================ */
+function initInfo(){
+  $('#resvList').innerHTML = RESERVATIONS.map(([name, tip, when], i)=>{
+    const ck = !!state.resv[i];
+    return `<label class="resv-item ${ck?'checked':''}">
+      <input type="checkbox" data-i="${i}" ${ck?'checked':''}>
+      <span style="flex:1"><span class="r-name">${esc(name)}</span> <span class="badge" style="margin-left:4px">${esc(when)}</span><br><span class="r-tip">${esc(tip)}</span></span>
+    </label>`;
+  }).join('');
+  $('#resvList').querySelectorAll('input').forEach(cb=>cb.onchange=()=>{
+    state.resv[cb.dataset.i] = cb.checked;
+    store.set('resv', state.resv);
+    cb.closest('.resv-item').classList.toggle('checked', cb.checked);
+  });
+  $('#flightOut').value = state.flightOut;
+  $('#flightIn').value = state.flightIn;
+  $('#flightOut').oninput = e=>{ state.flightOut = e.target.value; store.set('flightOut', state.flightOut); };
+  $('#flightIn').oninput  = e=>{ state.flightIn  = e.target.value; store.set('flightIn',  state.flightIn); };
+}
+
+/* ============================================================
+   TABS & INIT
+============================================================ */
+document.querySelectorAll('#mainTabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#mainTabs button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('panel-'+b.dataset.tab).classList.add('active');
+  if (b.dataset.tab==='map' && !$('#mapFrame').src) renderMap();
+});
+
+renderItinerary();
+renderMap();
+initBudget();
+initPacking();
+initInfo();
+</script>
+</body>
+</html>
