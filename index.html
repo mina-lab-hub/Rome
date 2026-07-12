@@ -4,8 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>로마 · 피렌체 · 바티칸 여행 플래너 | 2026.8.1 – 8.6</title>
-<link rel="stylesheet" href="assets/leaflet.css">
-<script src="assets/leaflet.js"></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDVtFzH8p1Awf9Ps79taKSnRWgPn9zs6SI&loading=async" async defer></script>
 <style>
   :root{
     --bg:#faf6f0; --card:#ffffff; --ink:#2b2119; --sub:#8a7a6b; --line:#eadfd2;
@@ -94,16 +93,12 @@
   .place-item.active{border-color:var(--accent);background:var(--accent-soft)}
   .place-item small{display:block;color:var(--sub);font-size:.72rem}
   .map-frame{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);min-height:480px;background:#eef2f5}
-  #leafletMap{width:100%;height:100%;min-height:480px;z-index:0}
+  #gmap{width:100%;height:100%;min-height:480px;z-index:0}
   .map-fallback{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;min-height:480px;background:#f4efe8;font-size:.88rem;color:var(--sub)}
-  .pin-num{width:28px;height:28px;border-radius:50%;background:var(--c,#c2542b);color:#fff;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-  .pin-alt{width:22px;height:22px;border-radius:50%;background:#fff;color:var(--pink);font-weight:800;font-size:.68rem;display:flex;align-items:center;justify-content:center;border:2px solid var(--pink);box-shadow:0 2px 5px rgba(0,0,0,.3)}
-  .pin-star{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;font-size:.85rem;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
   .lpop{font-family:inherit;font-size:.82rem;line-height:1.5;max-width:230px}
   .lpop b{font-size:.88rem}
   .lpop .lp-meta{color:#8a7a6b;font-size:.74rem;margin:1px 0 4px}
   .lpop .lp-row{margin-top:3px}
-  .leaflet-popup-content{margin:12px 14px}
   .map-toggle{display:inline-flex;align-items:center;gap:6px;font-size:.83rem;color:var(--sub);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
   .map-toggle input{width:17px;height:17px;accent-color:var(--pink)}
   .cp-list{margin-top:10px}
@@ -233,7 +228,7 @@
   <div class="map-layout">
     <div class="place-list" id="placeList"></div>
     <div class="map-frame">
-      <div id="leafletMap"></div>
+      <div id="gmap"></div>
     </div>
   </div>
 
@@ -959,28 +954,49 @@ function renderItinerary(){
 }
 
 /* ============================================================
-   MAP (Leaflet · 번호 핀 + 경로선 + 상세 팝업)
+   MAP (Google Maps · 번호 핀 + 경로선 + 상세 팝업)
 ============================================================ */
-let lmap = null, mapLayer = null, dayMarkers = [];
+let gmap = null, mapInfoWindow = null, mapOverlays = [], dayMarkers = [], geocoder = null;
 
 function ensureMap(){
-  if (typeof L === 'undefined'){
-    $('#leafletMap').outerHTML = '<div class="map-fallback">🗺️ 지도 라이브러리를 불러오지 못했어요.<br>왼쪽 리스트의 장소를 눌러 구글맵으로 볼 수 있어요.</div>';
+  if (typeof google === 'undefined' || !google.maps){
+    const el = $('#gmap');
+    if (el) el.outerHTML = '<div class="map-fallback">🗺️ 지도를 불러오지 못했어요.<br>왼쪽 리스트의 장소를 눌러 구글맵으로 볼 수 있어요.</div>';
     return false;
   }
-  if (!lmap){
-    lmap = L.map('leafletMap', {scrollWheelZoom:true}).setView([41.8986,12.4769], 14);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom:19, attribution:'&copy; OpenStreetMap contributors'
-    }).addTo(lmap);
-    mapLayer = L.layerGroup().addTo(lmap);
+  if (!gmap){
+    gmap = new google.maps.Map($('#gmap'), {
+      center:{lat:41.8986, lng:12.4769}, zoom:14,
+      streetViewControl:false, mapTypeControl:false, fullscreenControl:false
+    });
+    mapInfoWindow = new google.maps.InfoWindow();
   }
   return true;
 }
 
-function pinIcon(cls, label, color){
-  return L.divIcon({className:'', iconSize:[28,28], iconAnchor:[14,14], popupAnchor:[0,-14],
-    html:`<div class="${cls}" style="--c:${color||''}">${label}</div>`});
+function toLatLng(ll){ return {lat:ll[0], lng:ll[1]}; }
+
+function pinIcon(color, scale){
+  return {
+    path: google.maps.SymbolPath.CIRCLE,
+    fillColor: color || '#c2542b', fillOpacity:1,
+    strokeColor:'#fff', strokeWeight:2.5,
+    scale: scale || 14
+  };
+}
+
+function pinMarker(ll, label, color, scale, labelColor){
+  return new google.maps.Marker({
+    position: toLatLng(ll),
+    icon: pinIcon(color, scale),
+    label: {text:String(label), color: labelColor || '#fff', fontWeight:'800', fontSize:'12px'},
+    map: gmap
+  });
+}
+
+function openPopup(marker, html){
+  mapInfoWindow.setContent(html);
+  mapInfoWindow.open(gmap, marker);
 }
 
 function popupHtml(p, i){
@@ -1023,7 +1039,8 @@ function renderMap(){
     return;
   }
 
-  mapLayer.clearLayers();
+  mapOverlays.forEach(o=>o.setMap(null));
+  mapOverlays = [];
   dayMarkers = [];
   const pts = [];
 
@@ -1031,17 +1048,28 @@ function renderMap(){
     const ll = GEO[p.map];
     if (!ll){ dayMarkers.push(null); return; }
     pts.push(ll);
-    const m = L.marker(ll, {icon:pinIcon('pin-num', i+1, CAT[p.cat].c)}).addTo(mapLayer).bindPopup(popupHtml(p,i), {maxWidth:250});
+    const m = pinMarker(ll, i+1, CAT[p.cat].c, 14);
+    m.addListener('click', ()=>openPopup(m, popupHtml(p,i)));
+    mapOverlays.push(m);
     dayMarkers.push(m);
   });
-  if (pts.length > 1) L.polyline(pts, {color:'#c2542b', weight:3, opacity:.55, dashArray:'7 7'}).addTo(mapLayer);
+  if (pts.length > 1){
+    const line = new google.maps.Polyline({
+      path: pts.map(toLatLng), strokeColor:'#c2542b', strokeOpacity:0, strokeWeight:3,
+      icons:[{icon:{path:'M 0,-1 0,1', strokeOpacity:.55, scale:3}, offset:'0', repeat:'10px'}],
+      map: gmap
+    });
+    mapOverlays.push(line);
+  }
 
   // 맛집 대안 핀 (Ⓐ)
   if ($('#showAlts').checked){
     FOOD.forEach(g=>g.items.forEach(f=>{
       if (f.main || f.day !== mapDay+1 || !f.ll) return;
-      L.marker(f.ll, {icon:pinIcon('pin-alt','A')}).addTo(mapLayer)
-        .bindPopup(`<div class="lpop"><b>Ⓐ ${esc(f.n)}</b><div class="lp-meta">맛집 대안 · ${esc(f.type)}</div><div>${esc(f.rev)}.<br><b style="color:#c2542b">추천메뉴: ${esc(f.menu)}</b></div>${f.hours?`<div class="lp-row">🕐 ${esc(f.hours)}</div>`:''}<div class="lp-row"><a href="${gmapSearch(f.map)}" target="_blank" rel="noopener">📍 구글맵에서 열기</a></div></div>`, {maxWidth:250});
+      const m = pinMarker(f.ll, 'A', '#fff', 11, '#c05286');
+      const html = `<div class="lpop"><b>Ⓐ ${esc(f.n)}</b><div class="lp-meta">맛집 대안 · ${esc(f.type)}</div><div>${esc(f.rev)}.<br><b style="color:#c2542b">추천메뉴: ${esc(f.menu)}</b></div>${f.hours?`<div class="lp-row">🕐 ${esc(f.hours)}</div>`:''}<div class="lp-row"><a href="${gmapSearch(f.map)}" target="_blank" rel="noopener">📍 구글맵에서 열기</a></div></div>`;
+      m.addListener('click', ()=>openPopup(m, html));
+      mapOverlays.push(m);
       pts.push(f.ll);
     }));
   }
@@ -1049,35 +1077,47 @@ function renderMap(){
   // 내 장소 (⭐)
   state.places.forEach(c=>{
     if (c.day !== mapDay+1 || !c.ll) return;
-    L.marker(c.ll, {icon:pinIcon('pin-star','★')}).addTo(mapLayer)
-      .bindPopup(`<div class="lpop"><b>⭐ ${esc(c.n)}</b>${c.memo?`<div>${esc(c.memo)}</div>`:''}<div class="lp-row"><a href="${gmapSearch(c.n)}" target="_blank" rel="noopener">📍 구글맵에서 열기</a></div></div>`);
+    const m = pinMarker(c.ll, '★', '#b98a2f', 13);
+    const html = `<div class="lpop"><b>⭐ ${esc(c.n)}</b>${c.memo?`<div>${esc(c.memo)}</div>`:''}<div class="lp-row"><a href="${gmapSearch(c.n)}" target="_blank" rel="noopener">📍 구글맵에서 열기</a></div></div>`;
+    m.addListener('click', ()=>openPopup(m, html));
+    mapOverlays.push(m);
     pts.push(c.ll);
   });
 
   setTimeout(()=>{
-    lmap.invalidateSize();
-    if (pts.length) lmap.fitBounds(L.latLngBounds(pts), {padding:[35,35], maxZoom:16});
+    google.maps.event.trigger(gmap, 'resize');
+    if (pts.length){
+      const bounds = new google.maps.LatLngBounds();
+      pts.forEach(p=>bounds.extend(toLatLng(p)));
+      gmap.fitBounds(bounds, 35);
+    }
   }, 60);
 
   list.querySelectorAll('.place-item[data-i]').forEach(b=>b.onclick=()=>{
     list.querySelectorAll('.place-item').forEach(x=>x.classList.remove('active'));
     b.classList.add('active');
     const m = dayMarkers[+b.dataset.i];
-    if (m){ lmap.setView(m.getLatLng(), 16); m.openPopup(); }
+    if (m){ gmap.panTo(m.getPosition()); gmap.setZoom(16); google.maps.event.trigger(m, 'click'); }
     else window.open(gmapSearch(places[+b.dataset.i].map),'_blank');
   });
   list.querySelectorAll('.place-item[data-cp]').forEach(b=>b.onclick=()=>{
     const c = state.places.filter(x=>x.day===mapDay+1)[+b.dataset.cp];
-    if (c && c.ll) lmap.setView(c.ll, 16);
+    if (c && c.ll){ gmap.panTo(toLatLng(c.ll)); gmap.setZoom(16); }
   });
 }
 
-/* ===== 내 장소 가져오기 (Nominatim 지오코딩) ===== */
-async function geocode(q){
-  const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q);
-  const r = await fetch(url, {headers:{'Accept-Language':'ko'}});
-  const j = await r.json();
-  return j[0] ? [+j[0].lat, +j[0].lon] : null;
+/* ===== 내 장소 가져오기 (구글 지오코딩) ===== */
+function geocode(q){
+  return new Promise(resolve=>{
+    if (typeof google === 'undefined' || !google.maps){ resolve(null); return; }
+    if (!geocoder) geocoder = new google.maps.Geocoder();
+    geocoder.geocode({address:q}, (results, status)=>{
+      if (status === 'OK' && results[0]){
+        const loc = results[0].geometry.location;
+        resolve([loc.lat(), loc.lng()]);
+      } else resolve(null);
+    });
+  });
 }
 
 function renderCpList(){
