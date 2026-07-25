@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>로마 · 피렌체 · 바티칸 여행 플래너 | 2026.8.1 – 8.6</title>
-<link rel="stylesheet" href="assets/leaflet.css">
-<script src="assets/leaflet.js"></script>
 <style>
   :root{
     --bg:#faf6f0; --card:#ffffff; --ink:#2b2119; --sub:#8a7a6b; --line:#eadfd2;
@@ -94,16 +92,14 @@
   .place-item.active{border-color:var(--accent);background:var(--accent-soft)}
   .place-item small{display:block;color:var(--sub);font-size:.72rem}
   .map-frame{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);min-height:480px;background:#eef2f5}
-  #leafletMap{width:100%;height:100%;min-height:480px;z-index:0}
+  .map-frame iframe{width:100%;height:100%;min-height:480px;border:0;display:block}
   .map-fallback{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;min-height:480px;background:#f4efe8;font-size:.88rem;color:var(--sub)}
-  .pin-num{width:28px;height:28px;border-radius:50%;background:var(--c,#c2542b);color:#fff;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-  .pin-alt{width:22px;height:22px;border-radius:50%;background:#fff;color:var(--pink);font-weight:800;font-size:.68rem;display:flex;align-items:center;justify-content:center;border:2px solid var(--pink);box-shadow:0 2px 5px rgba(0,0,0,.3)}
-  .pin-star{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;font-size:.85rem;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-  .lpop{font-family:inherit;font-size:.82rem;line-height:1.5;max-width:230px}
-  .lpop b{font-size:.88rem}
-  .lpop .lp-meta{color:#8a7a6b;font-size:.74rem;margin:1px 0 4px}
-  .lpop .lp-row{margin-top:3px}
-  .leaflet-popup-content{margin:12px 14px}
+  .place-item{flex-direction:column;align-items:stretch;gap:0;cursor:pointer}
+  .place-item .pi-top{display:flex;align-items:center;gap:10px;width:100%}
+  .place-item .pi-detail{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:.8rem;text-align:left;color:#5c4f42}
+  .place-item.open .pi-detail{display:block}
+  .place-item .pi-detail .pd-row{margin-bottom:4px}
+  .place-item .pi-toggle{margin-left:auto;flex:0 0 auto;font-size:.72rem;color:var(--sub)}
   .map-toggle{display:inline-flex;align-items:center;gap:6px;font-size:.83rem;color:var(--sub);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
   .map-toggle input{width:17px;height:17px;accent-color:var(--pink)}
   .cp-list{margin-top:10px}
@@ -224,16 +220,17 @@
 
 <!-- ================= 지도 ================= -->
 <section class="tab-panel" id="panel-map">
-  <div class="notice">📍 그날의 동선이 <b>①②③ 번호 핀 + 이동 경로선</b>으로 표시돼요. 핀이나 왼쪽 리스트를 누르면 <b>예약 여부 · 소요시간 · 영업시간 · 꿀팁</b> 팝업이 열립니다. 실제 내비게이션은 <b>"오늘 전체 경로 열기"</b>로 구글맵에서!</div>
+  <div class="notice">📍 지도는 <b>실제 구글맵</b>이에요. 기본으로는 그날의 <b>전체 동선(①→②→③ 순서로 이어지는 경로)</b>이 보이고, 왼쪽 리스트의 장소를 누르면 그 장소만 확대해서 보여줘요 — 다시 <b>"🗺️ 전체 경로 보기"</b>를 누르면 돌아갑니다. 리스트의 ▾를 누르면 예약 여부·소요시간·영업시간·꿀팁이 펼쳐져요. 실제 내비게이션(도보 길찾기)은 <b>"오늘 전체 경로 열기"</b> 버튼으로!</div>
   <div class="day-tabs" id="mapDayTabs"></div>
   <div class="day-actions" style="margin-bottom:14px">
     <a class="btn btn-primary" id="routeLink" target="_blank" rel="noopener">🚶 오늘 전체 경로 구글맵에서 열기</a>
-    <label class="map-toggle"><input type="checkbox" id="showAlts" checked> 맛집 대안 핀(Ⓐ) 표시</label>
+    <button class="btn btn-ghost" id="resetRouteBtn">🗺️ 전체 경로 보기</button>
+    <label class="map-toggle"><input type="checkbox" id="showAlts" checked> 맛집 대안(Ⓐ) 목록에 표시</label>
   </div>
   <div class="map-layout">
     <div class="place-list" id="placeList"></div>
     <div class="map-frame">
-      <div id="leafletMap"></div>
+      <iframe id="mapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
     </div>
   </div>
 
@@ -241,13 +238,13 @@
     <h3>⭐ 내 장소 가져오기 (구글맵 저장 리스트)</h3>
     <p class="muted" style="margin-bottom:10px">
       구글맵 계정의 "저장됨" 폴더(Rome- 리스트 등)는 개인 계정에 묶여 있어 사이트가 직접 불러올 수는 없어요.
-      대신 구글맵 앱 → 저장됨 → 리스트에서 <b>장소 이름을 복사해 붙여넣으면</b> 자동으로 위치를 찾아 해당 날짜 지도에 ⭐핀으로 추가됩니다. (인터넷 연결 필요)
+      대신 구글맵 앱 → 저장됨 → 리스트에서 <b>장소 이름을 복사해 붙여넣으면</b> 해당 날짜 리스트에 ⭐로 추가돼요. 클릭하면 바로 구글맵에서 열립니다.
     </p>
     <div class="form-row">
       <select id="cpDay"></select>
       <input type="text" id="cpName" placeholder="장소 이름 (예: Trapizzino Roma)" style="flex:1;min-width:160px">
       <input type="text" id="cpMemo" placeholder="메모 (선택)" style="flex:1;min-width:140px">
-      <button class="btn btn-primary" id="cpAdd">⭐ 핀 추가</button>
+      <button class="btn btn-primary" id="cpAdd">⭐ 추가</button>
     </div>
     <div class="cp-list" id="cpList"></div>
   </div>
@@ -286,7 +283,8 @@
     <h3>💱 환율 설정</h3>
     <div class="rate-row">
       1 € = <input type="number" id="rateInput" value="1600"> 원
-      <span class="muted">(자동 저장 · 아래 모든 금액에 반영)</span>
+      <button class="btn btn-ghost" id="rateRefresh">🔄 실시간 환율 가져오기</button>
+      <span class="muted" id="rateStatus">(자동 저장 · 아래 모든 금액에 €/₩ 함께 표기)</span>
     </div>
   </div>
 
@@ -472,45 +470,41 @@ const DAYS = [
   ]
 },
 {
-  num:2, date:'8/2 (일)', title:'로마 시내 핵심 코스', theme:'트레비 오픈런 → 판테온 → 광장 산책 → 콜로세움 야경',
+  num:2, date:'8/2 (일)', title:'로마 시내 핵심 코스', theme:'트레비 오픈런 → 포토 카페 → 판테온 겉구경 → 나보나 점심 → 베네치아광장 → 쇼핑 → 콜로세오 인근 저녁&야경',
   items:[
     {t:'06:30', cat:'hotel', name:'기상 & 준비', desc:'오늘은 사진 욕심내는 날 — 새벽 출동!', tip:'해 뜨자마자가 가장 시원해요. 물통 채워서 출발.'},
     {t:'07:00', cat:'sight', name:'트레비 분수 ⛲ — 인생샷 골든타임', desc:'로마에서 가장 사진 찍기 어려운 곳, 아침 일찍이 정답 (호텔에서 도보 15분)', map:'Fontana di Trevi, Roma',
      hours:'24시간 개방 · 07~08시가 가장 한산', free:true, prep:'동전(등 뒤로 던지면 로마 재방문!), 삼각대는 제지될 수 있음',
-     tip:'분수에 들어가거나 걸터앉으면 벌금. 8시 넘으면 인파 폭발하니 07시 도착 목표!'},
-    {t:'08:00', cat:'cafe', name:'타짜도로 커피 ☕ — 첫 에스프레소 도전', desc:'로마 3대 커피 · 판테온 방향으로 골목 산책하며 이동 (도보 10분)', map:'La Casa del Caffè Tazza d\'Oro, Roma',
-     hours:'월~토 07:00~20:00 · 일 오전~19:00경 (변동 가능)', cost:'에스프레소 €1.2~ / 그라니타 €4~',
-     tip:'서서 마시면(al banco) 더 저렴! 여름 시그니처 "그라니타 디 카페(커피 슬러시+생크림)"도 강추.'},
-    {t:'09:00', cat:'art', name:'판테온 입장 🏛️', desc:'2천 년 된 로마 건축의 정수 — 오쿨루스(천장 구멍) 빛 내리는 오전이 예뻐요', map:'Pantheon, Roma',
-     hours:'09:00~19:00 (마지막 입장 18:30)', cost:'€5', resv:true,
-     prep:'온라인 사전 예약 권장(성수기 매진), 민소매·짧은 하의도 입장은 가능하지만 성당이니 가벼운 겉옷 추천',
-     tip:'일요일은 10:30 미사로 입장이 제한될 수 있어요 → 09시 오픈런이 안전! 라파엘로의 무덤도 내부에 있어요.'},
-    {t:'10:00', cat:'cafe', name:'지올리티 젤라토 🍦', desc:'1900년부터의 노포 — 쌀(riso) & 피스타치오 맛이 시그니처', map:'Giolitti, Via Uffici del Vicario 40, Roma',
-     hours:'07:30~24:00', cost:'콘 2가지맛 €3.5~',
-     tip:'먼저 카운터에서 계산 → 영수증 들고 젤라토 코너로! 생크림(panna) 토핑은 무료니 "콘 파나(con panna)" 외치기.'},
-    {t:'11:30', cat:'food', name:'안티카 살루메리아 🥖🍷 — 프로슈토 & 와인 점심', desc:'판테온 앞 살루메리아 — 이탈리아산 햄·치즈 플래터에 하우스 와인 한 잔 (조금 이른 점심으로 웨이팅 회피!)', map:'Antica Salumeria, Piazza della Rotonda, Roma',
-     hours:'대략 09:00~21:00 (변동 가능)', cost:'플래터+와인 1인 €20 내외',
-     tip:'테라스에서 판테온 뷰 보며 프로슈토+빵+와인 조합. 무겁지 않게 — 저녁에 파스타가 기다려요! 판테온 일대를 다 끝내고 서쪽으로 이동하는 동선이라 되돌아올 일이 없어요. (못 가면 → 맛집 탭의 대안 참고)'},
-    {t:'12:45', cat:'walk', name:'나보나 광장 🎨', desc:'베르니니의 4대강 분수 · 거리 화가와 버스킹', map:'Piazza Navona, Roma',
+     tip:'분수에 들어가거나 걸터앉으면 벌금. 8시 넘으면 인파 폭발하니 07시 도착 목표! 09시 카페 전까지는 주변에서 여유롭게 사진 타임.'},
+    {t:'09:00', cat:'cafe', name:'Caffè Deroma ☕📸 — 인생샷 카페', desc:'트레비 바로 옆 포토제닉 카페 겸 베이커리 — 아침 겸 사진 필수 스팟', map:'Deroma, Via Poli 27, Roma',
+     hours:'상시 영업(브레이크 없음)', cost:'1인 €10~15 (조식/브런치)', prep:'예쁜 원피스·소품으로 사진 준비!',
+     tip:'트레비 코앞이라 아침 일찍 들러도 부담 없어요. 빵과 커피 모두 평가가 좋은 편 — 아침엔 붐비지 않아 사진 찍기 좋아요. (⚠️ "Caffè Deroma"라는 이름으로 정확히 검색되는 곳이 트레비 인근엔 이 Deroma 베이커리&레스토랑이 가장 유력해요 — 다른 곳을 염두에 두셨다면 알려주세요!)'},
+    {t:'10:00', cat:'art', name:'판테온 겉구경 🏛️', desc:'2천 년 된 로마 건축의 정수 — 입장 없이 광장에서 외관 감상 (도보 10분)', map:'Pantheon, Roma',
+     hours:'외부는 24시간 · (참고: 내부 입장 시 09:00~19:00, €5)', free:true,
+     tip:'겉에서 보는 것만으로도 압도적! 광장(Piazza della Rotonda)의 오벨리스크 분수와 함께 사진 찍기 좋아요. 나중에 마음 바뀌면 가볍게 입장도 가능(€5, 15분이면 충분).'},
+    {t:'11:30', cat:'walk', name:'나보나 광장 🎨', desc:'베르니니의 4대강 분수 · 거리 화가와 버스킹', map:'Piazza Navona, Roma',
      hours:'24시간', free:true, tip:'바로크 로마의 정수. 광장 카페는 비싸니 사진과 구경 위주로. 골목골목이 다 예뻐서 발 가는 대로 걷기 좋아요.'},
-    {t:'13:30', cat:'walk', name:'캄포 데 피오리 시장 → 골목 산책', desc:'로컬 시장 구경 (향신료·기념품) 후 라르고 아르젠티나(고양이 유적) 방향', map:'Campo de\' Fiori, Roma',
-     hours:'시장 ~14:00경 마감', tip:'한낮 더위 피크 — 그늘 골목으로 천천히. 라르고 아르젠티나는 카이사르가 암살된 곳 + 지금은 고양이 보호소 🐈'},
+    {t:'12:30', cat:'food', name:'Camillo a Piazza Navona 🍝 — 까르보나라 점심', desc:'나보나 광장 안 레스토랑 — 전망 좋은 자리에서 로마식 까르보나라', map:'Camillo a Piazza Navona, Piazza Navona 79, Roma',
+     hours:'11:00~23:00경', cost:'파스타 €16~22', resv:true,
+     prep:'광장 명당 레스토랑이라 웨이팅 있을 수 있음 — 가능하면 구글맵에서 사전 예약', tip:'평점은 좋지만 관광지 한복판이라 호불호가 갈린다는 후기도 있어요. 그래도 "광장 뷰+까르보나라" 조합과 친절한 영어 응대는 후한 평. (못 가면 → 맛집 탭의 대안 참고)'},
+    {t:'13:30', cat:'walk', name:'자유 시간 & 골목 산책', desc:'점심 후 여유롭게 소화시키며 베네치아 광장 방향으로 이동 (캄포 데 피오리 경유 추천)', map:'Campo de\' Fiori, Roma',
+     tip:'한낮 더위 피크라 그늘 골목으로 천천히. 캄포 데 피오리 로컬 시장(~14시까지) 구경하거나, 근처 카페에서 잠시 쉬어가도 좋아요.'},
     {t:'15:00', cat:'sight', name:'베네치아 광장 & 조국의 제단', desc:'새하얀 대리석 "웨딩케이크" 건물 — 로마의 중심 로터리', map:'Piazza Venezia, Roma',
      hours:'제단 외부 24시간 · 전망 엘리베이터 09:30~19:30', cost:'전망대 약 €17 (외부는 무료)', free:true,
-     tip:'더우면 안쪽 무료 구역에서 잠시 쉬어가기. 전망 엘리베이터는 콜로세움까지 보이는 뷰 맛집(선택).'},
-    {t:'16:00', cat:'art', name:'캄피돌리오 광장 & 포로 로마노 무료 전망대', desc:'미켈란젤로가 설계한 광장 — 뒤편 테라스에서 포로 로마노가 한눈에!', map:'Piazza del Campidoglio, Roma',
-     hours:'24시간', free:true,
-     tip:'포로 로마노 내부 안 들어가도 여기 전망이 최고 스팟. 계단(코르도나타)에서 사진 필수.'},
-    {t:'17:00', cat:'shop', name:'몬티 지구 골목 & 빈티지숍 🛍️', desc:'로마의 힙한 동네 — 빈티지 옷가게, 편집숍, 예쁜 골목', map:'Via del Boschetto, Monti, Roma',
-     hours:'상점 대부분 ~19:30', tip:'Via del Boschetto & Via Urbana 라인. 쇼핑 관심사 저격 동네! 콜로세움과 가까워 동선 완벽.'},
-    {t:'18:30', cat:'food', name:'저녁 — 로마 파스타 🍝 + 아페롤 스프리츠', desc:'몬티 지구 트라토리아에서 카르보나라 or 카초 에 페페', map:'Ai Tre Scalini, Via Panisperna 251, Roma',
-     hours:'보통 12:00~15:00 / 19:00~23:00', cost:'1인 €25~35',
-     prep:'인기 식당은 구글맵에서 미리 예약 추천', tip:'로마 카르보나라는 생크림 없이 계란+관찰레+페코리노가 정통. 식전주 스프리츠로 시작 🍹'},
-    {t:'20:00', cat:'sight', name:'콜로세움 야경 🌙 — 사진 왕창', desc:'일몰(~20:30) 매직아워부터 라이트업까지 — 외부 야경은 무료!', map:'Colosseo, Roma',
+     tip:'더우면 안쪽 무료 구역에서 잠시 쉬어가기. 전망 엘리베이터는 콜로세움까지 보이는 뷰 맛집(선택). ⏱ 30~40분이면 충분.'},
+    {t:'16:00', cat:'cafe', name:'지올리티 젤라토 🍦 — 사이에 당충전', desc:'1900년부터의 노포 — 쌀(riso) & 피스타치오 맛이 시그니처. 쇼핑 전 잠깐 도보 이동(약 12분)', map:'Giolitti, Via Uffici del Vicario 40, Roma',
+     hours:'07:30~24:00', cost:'콘 2가지맛 €3.5~',
+     tip:'먼저 카운터에서 계산 → 영수증 들고 젤라토 코너로! 생크림(panna) 토핑은 무료니 "콘 파나(con panna)" 외치기.'},
+    {t:'17:00', cat:'shop', name:'쇼핑 — 알베르토 소르디 갤러리아 & 코르소 거리 🛍️', desc:'베네치아 광장 바로 옆 아케이드형 쇼핑몰(에어컨 완비) + 이어지는 코르소 거리', map:'Galleria Alberto Sordi, Via del Corso, Roma',
+     hours:'매장 대부분 10:00~20:00', listLink:'https://maps.app.goo.gl/ATkiQ73juHRtWhbs6',
+     tip:'H&M·Zara 등 중저가부터 편집숍까지. 더위 피해 시원한 실내에서 시작하기 좋아요. 저장해두신 쇼핑 리스트는 아래 "내 리스트 보기" 버튼으로 확인하세요!'},
+    {t:'19:00', cat:'food', name:'Cleto - La porta del Colosseo 🍝 — 저녁', desc:'콜로세움 코앞 가족 운영 로마 가정식 — 이름 그대로 "콜로세움의 문"', map:'Cleto - La porta del Colosseo, Via del Buon Consiglio, Roma',
+     hours:'점심·저녁 (요일별 상이 — 방문 전 확인)', cost:'1인 €25~35', resv:true,
+     prep:'쇼핑 지역에서 도보 20분 또는 버스/택시 5~10분 — 여유 있게 출발', tip:'구글 평점 4.3, 친절한 직원과 아기자기한 야외 테라스(조명 장식)로 호평. 시그니처는 리가토니 까르보나라 & 페네 아이 7 페카티(7가지 죄악 펜네), 티라미수도 맛있다는 후기! (못 가면 → 맛집 탭의 대안 참고)'},
+    {t:'20:00', cat:'sight', name:'콜로세움 야경 🌙 — 사진 왕창', desc:'일몰(~20:30) 매직아워부터 라이트업까지 — 외부 야경은 무료! 식당에서 도보 5분', map:'Colosseo, Roma',
      hours:'외부 24시간 (내부 입장은 별도 예약, ~19:15)', free:true,
      tip:'포토 스팟: ① 콜로세오 지하철역 앞 ② 오피오 언덕(Parco del Colle Oppio) — 살짝 위에서 담는 뷰가 최고. 야간엔 소지품 주의!'},
-    {t:'21:30', cat:'cafe', name:'숙소 루프탑 바에서 마무리 🍸', desc:'The Hive 루프탑 or 몬티의 테라스 바에서 야경 한잔', map:'The Hive Hotel, Via Torino 6, Roma',
-     tip:'호텔 루프탑 바 이용 가능! 몬티에서 걸어와도 20분. 내일 바티칸 오픈런이니 자정 전 취침 추천.'},
+    {t:'21:00', cat:'hotel', name:'숙소 복귀', desc:'지하철 B선 Colosseo역에서 이동 (환승 필요 시 약 25분)', tip:'체력이 남으면 호텔 루프탑 바에서 야경 한잔도 좋아요. 내일 바티칸 투어가 오전 9시 미팅이니 너무 늦지 않게!'},
   ]
 },
 {
@@ -649,49 +643,83 @@ const ESTIMATES = [
 
 /* ===== 준비물 ===== */
 const PACKING = {
-  '📄 필수 서류': [
-    ['여권 (유효기간 6개월+)', '사본 1부 + 여권사진 2매 별도 보관'],
-    ['항공권 e티켓 (티웨이)', '모바일+캡처 저장'],
-    ['호텔 바우처 (The Hive Hotel)', ''],
-    ['각종 예약 확인서 QR', '바티칸·우피치·기차·콜로세움 — 오프라인 저장 필수'],
+  '📄 필수 서류/준비물': [
+    ['여권 (유효기간 6개월+)', ''],
+    ['여권사본', '사진 2매와 함께 캐리어 속에 별도 보관'],
+    ['신분증', '여권 분실 등 비상용'],
+    ['항공권 e티켓', '티웨이 TW0405(가는편)/TW0406(오는편) — 모바일+캡처 저장'],
+    ['호텔 바우처', 'The Hive Hotel 예약 확인서'],
+    ['각종 예약 확인서', '바티칸 투어·기차표 QR — 오프라인 저장 필수'],
+    ['신용/체크카드', '컨택리스 되는 걸로 2장, 분산 보관'],
+    ['현금 (유로)', '€100~200 소액권 — 시장·코페르토·팁용'],
+    ['ESIM/유심', '한국에서 미리 구매·설치'],
     ['여행자보험 증서', '휴대품 도난 보장 포함 추천'],
-    ['트래블카드/신용카드 2장', '컨택리스 되는 걸로 (분산 보관)'],
-    ['유로 현금 소액', '€100~200 (시장·코페르토·팁용)'],
-    ['EES/ETIAS 확인', '2026년 시행 여부 출발 전 체크'],
+    ['ETIAS 확인', '유럽 입국 시 사전 승인제 시행 여부 출발 전 체크(한국 여권은 현재 무비자)'],
+    ['공항 라운지 이용권', '카드 혜택 있으면 24시간 전 예약 확인'],
+  ],
+  '💄 화장품': [
+    ['기초화장품', '스킨/로션 소분'],
+    ['색조화장품', ''],
+    ['마스크팩', ''],
+    ['선크림 (SPF50+)', '8월 로마 땡볕 — 수시로 덧바르기 필수'],
+    ['괄사/필링젤', ''],
+    ['헤어롤', '한국-이탈리아 동일 220V라 변환기 없이 그대로 사용 가능'],
+  ],
+  '🧴 세면도구': [
+    ['치약/칫솔', ''],
+    ['클렌징밤/클렌징폼', ''],
+    ['샴푸/트리트먼트', '호텔 비치 어메니티 부실할 수 있어 소분 추천'],
+    ['바디워시/바디로션', ''],
+    ['면봉/화장솜', ''],
+    ['헤어에센스/컬크림/빗', ''],
+    ['샤워기 필터', '로마는 석회수 지역이 있어 피부·모발 예민하면 추천'],
+  ],
+  '🎒 기타': [
+    ['펜/메모지', '입국카드 등 작성용'],
+    ['상비약/영양제', '소화제·지사제·해열진통제·밴드·모기기피제(여름 필수)'],
+    ['지퍼백 여러 장', '기내 액체류·시장 간식 보관'],
+    ['거울', ''],
+    ['셀카봉', '일부 미술관·성당은 반입 제한 — 확인 후 휴대'],
+    ['물티슈/티슈', ''],
+    ['접이식 우산', '여름 소나기 대비'],
+    ['건조식품/라면/김', '입맛 안 맞을 때 비상용'],
+    ['피크닉 돗자리(또는 얇은 스카프)', '보르게세 공원 피크닉용 🧺'],
+    ['일회용 수저', ''],
+    ['인공눈물', '건조한 기내·에어컨 대비'],
+    ['빨래망 & 소량 세제', '5박 6일 옷 관리'],
+    ['물통 (접이식 추천)', '로마 나소네 식수대에서 무료로 리필 가능'],
+  ],
+  '👗 의류': [
+    ['속옷/양말', ''],
+    ['얇은 외투', '성당·기차 에어컨 대비'],
+    ['상의/하의 (여름옷 5~6벌)', ''],
+    ['잠옷 + 편한 옷', ''],
+    ['수건', ''],
+    ['바티칸용 옷(어깨·무릎 가림) 또는 얇은 스카프', '민소매·짧은 하의는 입장 거부! 가이드 투어 날 필수'],
+    ['저녁 야경용 예쁜 옷 1~2벌', '광장·루프탑 사진용 😎'],
+  ],
+  '🧢 잡화': [
+    ['가방 (크로스백, 지퍼형)', '백팩보다 안전 — 앞으로 메기'],
+    ['선글라스', ''],
+    ['신발/슬리퍼', '쿠션 좋은 운동화 — 돌바닥 하루 2만보, 새 신발 비추'],
+    ['액세서리', ''],
+    ['모자', ''],
+    ['압박 스타킹', '장거리 비행(14시간) 다리 부종 예방'],
+    ['머리끈', ''],
+    ['가방/캐리어 자물쇠', '기차 짐칸·숙소용'],
+    ['에어태그', '캐리어+가방 — 수하물 분실 대비'],
+    ['보조지갑', '현금·카드 분산 보관 (소매치기 대비)'],
   ],
   '🔌 전자기기': [
-    ['C타입 어댑터 / 멀티어댑터', '이탈리아 220V — L타입 3핀 콘센트 대비'],
-    ['보조배터리', '위탁 금지! 기내 반입'],
-    ['유심 or 이심 (eSIM)', '한국에서 미리 구매·설치'],
-    ['카메라 + 충전기 + 여분 SD', '사진 왕창 찍는 여행 📸'],
-    ['멀티탭 (2인 1개)', '호텔 콘센트 부족 대비'],
-  ],
-  '👗 의류 · 신발': [
-    ['바티칸용 옷 (어깨·무릎 가림)', '민소매+숏팬츠면 입장 거부! 얇은 스카프로 대체 가능'],
-    ['쿠션 좋은 운동화', '돌바닥 하루 2만보 — 새 신발 금지'],
-    ['얇은 겉옷 1개', '성당·기차 에어컨 대비'],
-    ['모자 + 선글라스', '8월 로마 햇빛 실화임'],
-    ['여름옷 5~6벌 + 저녁용 예쁜 옷', '광장 야경 사진용 😎'],
-  ],
-  '☀️ 여름 · 건강': [
-    ['선크림 (SPF50)', '수시로 덧바르기'],
-    ['물통 (접이식 추천)', '로마 나소네 식수대에서 무한 리필'],
-    ['휴대용 선풍기/쿨링시트', '한낮 33~37°C'],
-    ['상비약', '소화제·지사제·해열진통제·밴드·모기기피제'],
-    ['손소독제 & 물티슈', '테이크아웃 음식 먹을 때'],
-  ],
-  '🔒 소매치기 대비': [
-    ['앞으로 메는 크로스백 (지퍼)', '백팩은 앞으로 돌려 메기'],
-    ['가방 자물쇠 / 캐리어 자물쇠', '기차 짐칸·숙소용'],
-    ['에어태그 (캐리어+가방)', '수하물 분실 대비'],
-    ['분산용 보조지갑', '현금·카드 나눠 보관'],
-  ],
-  '🧳 기타': [
-    ['접이식 우산', '여름 소나기 대비'],
-    ['지퍼백·에코백', '시장 쇼핑 + 기내 액체류 정리'],
-    ['목베개·수면안대·귀마개', '비행 14시간 생존템'],
-    ['빨래용 지퍼백/세제 소량', '5박 6일 옷 관리'],
-    ['돗자리 대용 얇은 스카프', '보르게세 공원 피크닉용 🧺'],
+    ['핸드폰/충전기', ''],
+    ['스마트워치/충전기', ''],
+    ['카메라/폴라로이드 + 여분', '사진 왕창 찍는 여행 📸'],
+    ['아이패드/충전기', ''],
+    ['에어팟', ''],
+    ['보조배터리 x2', '위탁 금지! 기내 반입'],
+    ['멀티탭', '2인 1개 — 호텔 콘센트 부족 대비'],
+    ['유럽 전원 어댑터', '한국·이탈리아 모두 220V C/F타입이라 대부분 변환기 없이 바로 사용 가능. 일부 구식 건물의 오목한 콘센트(L타입)만 주의'],
+    ['고데기/드라이기', '전압 동일하니 한국 제품 그대로 사용 가능'],
   ],
 };
 
@@ -757,13 +785,21 @@ const GEO = {
   'Via del Corso, Roma':[41.9010,12.4795],
   'La Taverna dei Fori Imperiali, Roma':[41.8930,12.4877],
   'Mercato Centrale Roma, Via Giolitti 36, Roma':[41.9006,12.5027],
+  'Deroma, Via Poli 27, Roma':[41.9008,12.4838],
+  'Camillo a Piazza Navona, Piazza Navona 79, Roma':[41.8987,12.4731],
+  'Galleria Alberto Sordi, Via del Corso, Roma':[41.9009,12.4805],
+  'Cleto - La porta del Colosseo, Via del Buon Consiglio, Roma':[41.8938,12.4912],
+  "Trattoria Pizzeria Luzzi dal 1945, Via di San Giovanni in Laterano 88, Roma":[41.8885,12.4965],
+  'Li Rioni, Via dei Santi Quattro 24, Roma':[41.8899,12.4952],
 };
 
 /* ===== 소요시간 (관광/쇼핑 스팟) ===== */
 const DUR = {
   'Fontana di Trevi, Roma':'30~40분',
-  'Pantheon, Roma':'40분~1시간',
+  'Deroma, Via Poli 27, Roma':'40분~1시간 (아침 겸)',
+  'Pantheon, Roma':'15~20분 (외관만) · 입장 시 40분~1시간 추가',
   'Piazza Navona, Roma':'30분',
+  'Galleria Alberto Sordi, Via del Corso, Roma':'1~1.5시간 (쇼핑 포함)',
   "Campo de' Fiori, Roma":'30~40분 (시장 ~14시)',
   'Piazza Venezia, Roma':'30분 (전망 엘리베이터 +40분)',
   'Piazza del Campidoglio, Roma':'30~40분',
@@ -792,15 +828,16 @@ const DUR = {
 
 /* ===== 맛집 리스트 (본픽 + 대안 2~3) — 리뷰 평판 기반 ===== */
 const FOOD = [
- {g:'🍖 DAY 2 점심 — 판테온 일대', items:[
-  {n:'안티카 살루메리아', main:true, day:2, type:'이탈리안 살루메리아(햄·치즈·와인)', rev:'판테온 바로 앞 테라스 뷰가 좋다고 함. 와인 한잔에 가볍게 딱', menu:'프로슈토&치즈 플래터, 하우스 와인', hours:'~21:00경', cost:'1인 €20 내외', map:'Antica Salumeria, Piazza della Rotonda, Roma', ll:[41.8990,12.4772]},
+ {g:'🍝 DAY 2 점심 — 나보나 광장', items:[
+  {n:'Camillo a Piazza Navona', main:true, day:2, type:'나보나 광장 뷰 레스토랑', rev:'평점 4.8(리뷰 1만 개+)로 대체로 후하지만, 관광지 한복판이라 다소 호불호 갈린다는 후기도 있음. 친절하고 영어 잘 통하는 직원, 활기찬 분위기가 강점', menu:'스파게티 까르보나라', hours:'11:00~23:00경', cost:'파스타 €16~22', map:'Camillo a Piazza Navona, Piazza Navona 79, Roma', ll:[41.8987,12.4731]},
+  {n:'안티카 살루메리아', day:2, type:'이탈리안 살루메리아(햄·치즈·와인)', rev:'판테온 바로 앞 테라스 뷰가 좋다고 함. 와인 한잔에 가볍게 딱', menu:'프로슈토&치즈 플래터, 하우스 와인', hours:'~21:00경', cost:'1인 €20 내외', map:'Antica Salumeria, Piazza della Rotonda, Roma', ll:[41.8990,12.4772]},
   {n:'Osteria da Fortunata', day:2, type:'수제 생파스타 전문', rev:'창가에서 할머니가 면 뽑는 모습이 시그니처. 웨이팅 긴 편이라고 함', menu:'트러플 페투치네, 까르보나라', hours:'11:00~23:00경', cost:'파스타 €12~16', map:'Osteria da Fortunata, Via del Pellegrino, Roma', ll:[41.8967,12.4706]},
   {n:'Armando al Pantheon', day:2, type:'1961년 로마 전통 트라토리아', rev:'현지인·미식가 단골 노포, 예약 필수라고 함', menu:'아마트리치아나, 로마식 소꼬리찜(코다)', hours:'점심·저녁 (일 휴무)', cost:'1인 €30~40', map:'Armando al Pantheon, Roma', ll:[41.8989,12.4763]},
  ]},
- {g:'🍝 DAY 2 저녁 — 몬티 지구', items:[
-  {n:'Ai Tre Scalini', main:true, day:2, type:'와인바 겸 비스트로', rev:'담쟁이덩굴 입구가 유명, 분위기가 좋다고 함. 예약 불가·웨이팅 있음', menu:'미트볼, 살라미&치즈 플레이트 + 하우스와인', hours:'12:00~24:00', cost:'1인 €25~35', map:'Ai Tre Scalini, Via Panisperna 251, Roma', ll:[41.8958,12.4911]},
-  {n:'La Carbonara', day:2, type:'1906년 노포 트라토리아', rev:'벽면 가득한 손님들의 낙서가 유명. 이름처럼 까르보나라 성지', menu:'까르보나라', hours:'점심·저녁 (일 휴무)', cost:'파스타 €12~15', map:'La Carbonara, Via Panisperna 214, Roma', ll:[41.8969,12.4893]},
-  {n:'Pasta Chef Monti', day:2, type:'캐주얼 길거리 파스타', rev:'€7~ 가성비로 빠르게 한 끼. 웨이팅 짧은 편', menu:'까르보나라, 라구 파스타', hours:'~21:30경', cost:'€7~10', map:'Pasta Chef Monti, Via Baccina 42, Roma', ll:[41.8944,12.4886]},
+ {g:'🍝 DAY 2 저녁 — 콜로세오 인근', items:[
+  {n:'Cleto - La porta del Colosseo', main:true, day:2, type:'콜로세움 코앞 가족 운영 로마 가정식', rev:'구글 평점 4.3, 친절하고 전문적인 서비스로 호평. 아기자기한 야외 테라스(조명 장식)가 매력적이라고 함', menu:'리가토니 까르보나라, 페네 아이 7 페카티(7가지 죄악 펜네), 티라미수', hours:'점심·저녁 (요일별 상이)', cost:'1인 €25~35', map:'Cleto - La porta del Colosseo, Via del Buon Consiglio, Roma', ll:[41.8938,12.4912]},
+  {n:'Trattoria Luzzi', day:2, type:'콜로세움 5분 거리 노포 트라토리아·피자', rev:'가성비 좋은 로마식 메뉴로 유명, 홈메이드 티라미수 호평 많음. 7시 전 도착 안 하면 웨이팅 김', menu:'옥스테일찜(코다 알라 바치나라), 피자, 티라미수', hours:'11:00~23:00경', cost:'1인 €20~30', map:'Trattoria Pizzeria Luzzi dal 1945, Via di San Giovanni in Laterano 88, Roma', ll:[41.8885,12.4965]},
+  {n:'Li Rioni', day:2, type:'콜로세움 인근 로마식 화덕피자', rev:'"로마 최고의 피자" 평가가 많은 로컬 성지. 저녁만 영업, 예약 권장', menu:'로마식 화덕피자(얇고 바삭)', hours:'저녁만 영업 (보통 19:00~24:00)', cost:'피자 €8~14', map:'Li Rioni, Via dei Santi Quattro 24, Roma', ll:[41.8899,12.4952]},
  ]},
  {g:'🍕 DAY 3 점심 — 바티칸·보르고', items:[
   {n:'Pastasciutta', main:true, day:3, type:'테이크아웃 생파스타', rev:'바티칸 도보 5분, 저렴하고 회전이 빠르다고 함', menu:'오늘의 생파스타 (까르보나라 인기)', hours:'점심 위주', cost:'€7~10', map:'Pastasciutta, Via delle Grazie 5, Roma', ll:[41.9046,12.4580]},
@@ -839,8 +876,11 @@ const FOOD = [
   {n:'Frigidarium', day:2, type:'나보나 옆 젤라테리아', rev:'마무리 초코 디핑이 시그니처라고 함', menu:'프리지다리움(시그니처), 화이트초코 디핑', hours:'11:00~24:00경', cost:'€3~', map:'Frigidarium, Via del Governo Vecchio 112, Roma', ll:[41.8982,12.4703]},
   {n:'Gelateria dei Neri (피렌체)', day:4, type:'우피치 근처 로컬 젤라토', rev:'가격 착하고 맛 진하다고 함', menu:'리코타 무화과, 피스타치오', hours:'09:00~24:00경', cost:'€2.5~', map:'Gelateria dei Neri, Via dei Neri 9, Firenze', ll:[43.7683,11.2589]},
  ]},
- {g:'☕ 커피 — 로마 3대 도장깨기', items:[
-  {n:'타짜도로', main:true, day:2, type:'판테온 옆 3대 커피', rev:'직접 로스팅, 여름엔 그라니타가 유명. 초안 픽 그대로!', menu:'에스프레소, 그라니타 디 카페', hours:'07:00~20:00', cost:'€1.2~', map:"La Casa del Caffè Tazza d'Oro, Roma", ll:[41.8996,12.4772]},
+ {g:'☕ DAY 2 아침 — 트레비 포토 카페', items:[
+  {n:'Caffè Deroma', main:true, day:2, type:'트레비 바로 옆 포토제닉 베이커리 카페', rev:'트레비 코앞 위치 덕에 아침 사진 스팟으로 인기. 빵과 커피 평가가 무난히 좋은 편', menu:'코르네토+카푸치노, 브런치 플레이트', hours:'상시 영업', cost:'1인 €10~15', map:'Deroma, Via Poli 27, Roma', ll:[41.9008,12.4838]},
+ ]},
+ {g:'☕ 로마 3대 커피 도장깨기 (선택 코스)', items:[
+  {n:'타짜도로', day:2, type:'판테온 옆 3대 커피', rev:'직접 로스팅, 여름엔 그라니타가 유명. 진짜 에스프레소 경험을 원하면 여기로!', menu:'에스프레소, 그라니타 디 카페', hours:'07:00~20:00', cost:'€1.2~', map:"La Casa del Caffè Tazza d'Oro, Roma", ll:[41.8996,12.4772]},
   {n:'Sant\'Eustachio Il Caffè', day:2, type:'1938년 크레마 비법의 3대 커피', rev:'설탕 미리 넣어주는 달콤한 크레마가 시그니처 (빼려면 미리 말하기)', menu:'그란 카페(Gran Caffè)', hours:'07:30~24:00경', cost:'€1.5~', map:'Sant\'Eustachio Il Caffè, Roma', ll:[41.8983,12.4749]},
   {n:'Antico Caffè Greco', day:5, type:'1760년 로마 최고(最古) 카페', rev:'괴테·안데르센이 다닌 곳. 콘도티 거리라 쇼핑 중 들르기 좋지만 착석 시 비쌈', menu:'카푸치노 (분위기 값!)', hours:'09:00~21:00', cost:'착석 €7~', map:'Antico Caffè Greco, Via dei Condotti 86, Roma', ll:[41.9055,12.4800]},
  ]},
@@ -925,7 +965,7 @@ function renderItinerary(){
       it.prep  && `<div class="detail-row"><span class="ico">🎒</span><span><b>준비물</b> · ${esc(it.prep)}</span></div>`,
       it.tip   && `<div class="detail-row"><span class="ico">💡</span><span>${esc(it.tip)}</span></div>`,
     ].filter(Boolean).join('');
-    const links = it.map ? `<div class="tl-links"><a class="maplink" target="_blank" rel="noopener" href="${gmapSearch(it.map)}">📍 구글맵에서 보기</a></div>` : '';
+    const links = (it.map || it.listLink) ? `<div class="tl-links">${it.map?`<a class="maplink" target="_blank" rel="noopener" href="${gmapSearch(it.map)}">📍 구글맵에서 보기</a>`:''}${it.listLink?`<a class="maplink" style="background:#fdf3e0;color:var(--gold)" target="_blank" rel="noopener" href="${esc(it.listLink)}">🗂️ 내 리스트 보기</a>`:''}</div>` : '';
     return `
     <div class="tl-item">
       <div class="tl-time">${it.t}</div>
@@ -959,132 +999,102 @@ function renderItinerary(){
 }
 
 /* ============================================================
-   MAP (Leaflet · 번호 핀 + 경로선 + 상세 팝업)
+   MAP (실제 구글맵 iframe · 번호 리스트 + 상세 펼치기)
 ============================================================ */
-let lmap = null, mapLayer = null, dayMarkers = [];
-
-function ensureMap(){
-  if (typeof L === 'undefined'){
-    $('#leafletMap').outerHTML = '<div class="map-fallback">🗺️ 지도 라이브러리를 불러오지 못했어요.<br>왼쪽 리스트의 장소를 눌러 구글맵으로 볼 수 있어요.</div>';
-    return false;
-  }
-  if (!lmap){
-    lmap = L.map('leafletMap', {scrollWheelZoom:true}).setView([41.8986,12.4769], 14);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom:19, attribution:'&copy; OpenStreetMap contributors'
-    }).addTo(lmap);
-    mapLayer = L.layerGroup().addTo(lmap);
-  }
-  return true;
+function gmapDirEmbed(mapQueries){
+  if (mapQueries.length === 1) return gmapEmbed(mapQueries[0]);
+  const [first, ...rest] = mapQueries;
+  const daddr = rest.map(encodeURIComponent).join('+to:');
+  return `https://maps.google.com/maps?saddr=${encodeURIComponent(first)}&daddr=${daddr}&output=embed&hl=ko`;
 }
 
-function pinIcon(cls, label, color){
-  return L.divIcon({className:'', iconSize:[28,28], iconAnchor:[14,14], popupAnchor:[0,-14],
-    html:`<div class="${cls}" style="--c:${color||''}">${label}</div>`});
-}
-
-function popupHtml(p, i){
+function placeDetailHtml(p){
   const rows = [
-    p.resv ? '<div class="lp-row">🎫 <b style="color:#c0392b">예약 필수</b></div>' : '',
-    (p.map && DUR[p.map]) ? `<div class="lp-row">⏱ <b>소요</b> ${esc(DUR[p.map])}</div>` : '',
-    p.hours ? `<div class="lp-row">🕐 ${esc(p.hours)}</div>` : '',
-    p.cost ? `<div class="lp-row">💶 ${esc(p.cost)}</div>` : '',
-    p.tip ? `<div class="lp-row">💡 ${esc(p.tip)}</div>` : '',
-    p.map ? `<div class="lp-row"><a href="${gmapSearch(p.map)}" target="_blank" rel="noopener">📍 구글맵에서 열기</a></div>` : '',
-  ].join('');
-  const title = esc(p.name || p.n);
-  return `<div class="lpop"><b>${i!=null ? (i+1)+'. ' : ''}${p.map ? `<a href="${gmapSearch(p.map)}" target="_blank" rel="noopener">${title}</a>` : title}</b>
-    <div class="lp-meta">${p.t ? esc(p.t)+' · ' : ''}${p.cat ? CAT[p.cat].l : ''}</div>
-    ${p.desc ? `<div>${esc(p.desc)}</div>` : ''}${rows}</div>`;
+    p.resv ? '<div class="pd-row">🎫 <b style="color:#c0392b">예약 필수</b></div>' : (p.free ? '<div class="pd-row">✔️ 예약 불필요 · 무료</div>' : ''),
+    (p.map && DUR[p.map]) ? `<div class="pd-row">⏱ <b>소요</b> ${esc(DUR[p.map])}</div>` : '',
+    p.hours ? `<div class="pd-row">🕐 ${esc(p.hours)}</div>` : '',
+    p.cost ? `<div class="pd-row">💶 ${esc(p.cost)}</div>` : '',
+    p.prep ? `<div class="pd-row">🎒 ${esc(p.prep)}</div>` : '',
+    p.tip ? `<div class="pd-row">💡 ${esc(p.tip)}</div>` : '',
+  ].filter(Boolean).join('');
+  return `${p.desc?`<div class="pd-row">${esc(p.desc)}</div>`:''}${rows}`;
 }
 
 function renderMap(){
   renderDayTabs('mapDayTabs', mapDay, i=>{mapDay=i; renderMap();});
   const places = DAYS[mapDay].items.filter(it=>it.map);
+  const alts = $('#showAlts').checked ? FOOD.flatMap(g=>g.items).filter(f=>!f.main && f.day===mapDay+1 && f.map) : [];
   const list = $('#placeList');
+
   list.innerHTML = (places.length ? places.map((p,i)=>`
-    <button class="place-item ${i===0?'active':''}" data-i="${i}" style="--cat:${CAT[p.cat].c}">
-      <span class="num">${i+1}</span>
-      <span style="flex:1;min-width:0">${esc(p.name)}<small>${p.t} · ${CAT[p.cat].l}${p.resv?' · 🎫예약':''}${(p.map&&DUR[p.map])?' · ⏱'+esc(DUR[p.map]):''}</small></span>
-    </button>`).join('') : '<p class="muted">이 날은 지도에 표시할 장소가 없어요.</p>')
+    <div class="place-item ${i===0?'active':''}" data-i="${i}" style="--cat:${CAT[p.cat].c}">
+      <div class="pi-top">
+        <span class="num">${i+1}</span>
+        <span style="flex:1;min-width:0">${esc(p.name)}<small>${p.t} · ${CAT[p.cat].l}${p.resv?' · 🎫예약':''}${(p.map&&DUR[p.map])?' · ⏱'+esc(DUR[p.map]):''}</small></span>
+        <span class="pi-toggle">상세 ▾</span>
+      </div>
+      <div class="pi-detail">${placeDetailHtml(p)}<div class="tl-links"><a class="maplink" target="_blank" rel="noopener" href="${gmapSearch(p.map)}">📍 구글맵에서 열기</a></div></div>
+    </div>`).join('') : '<p class="muted">이 날은 지도에 표시할 장소가 없어요.</p>')
+    + alts.map((f,i)=>`
+    <div class="place-item" data-alt="${i}" style="--cat:var(--pink)">
+      <div class="pi-top">
+        <span class="num" style="background:var(--pink)">A</span>
+        <span style="flex:1;min-width:0">${esc(f.n)}<small>맛집 대안 · ${esc(f.type)}</small></span>
+        <span class="pi-toggle">상세 ▾</span>
+      </div>
+      <div class="pi-detail"><div class="pd-row">${esc(f.rev)}.</div><div class="pd-row" style="color:var(--accent);font-weight:700">추천메뉴: ${esc(f.menu)}</div>${f.hours?`<div class="pd-row">🕐 ${esc(f.hours)}</div>`:''}${f.cost?`<div class="pd-row">💶 ${esc(f.cost)}</div>`:''}<div class="tl-links"><a class="maplink" target="_blank" rel="noopener" href="${gmapSearch(f.map)}">📍 구글맵에서 열기</a></div></div>
+    </div>`).join('')
     + state.places.filter(c=>c.day===mapDay+1).map((c,i)=>`
-    <button class="place-item" data-cp="${i}" style="--cat:var(--gold)">
-      <span class="num" style="background:var(--gold)">★</span>
-      <span style="flex:1;min-width:0">${esc(c.n)}<small>내 장소${c.memo?' · '+esc(c.memo):''}</small></span>
-    </button>`).join('');
+    <div class="place-item" data-cp="${i}" style="--cat:var(--gold)">
+      <div class="pi-top">
+        <span class="num" style="background:var(--gold)">★</span>
+        <span style="flex:1;min-width:0">${esc(c.n)}<small>내 장소${c.memo?' · '+esc(c.memo):''}</small></span>
+      </div>
+    </div>`).join('');
 
   if (places.length){
     $('#routeLink').href = gmapRoute(places.map(p=>p.map));
     $('#routeLink').style.display = '';
-  } else $('#routeLink').style.display = 'none';
-
-  if (!ensureMap()){
-    list.querySelectorAll('.place-item[data-i]').forEach(b=>b.onclick=()=>window.open(gmapSearch(places[+b.dataset.i].map),'_blank'));
-    return;
+    $('#mapFrame').src = gmapDirEmbed(places.map(p=>p.map));
+  } else {
+    $('#routeLink').style.display = 'none';
+    $('#mapFrame').src = gmapEmbed('Roma, Italia');
   }
 
-  mapLayer.clearLayers();
-  dayMarkers = [];
-  const pts = [];
-
-  places.forEach((p,i)=>{
-    const ll = GEO[p.map];
-    if (!ll){ dayMarkers.push(null); return; }
-    pts.push(ll);
-    const m = L.marker(ll, {icon:pinIcon('pin-num', i+1, CAT[p.cat].c)}).addTo(mapLayer).bindPopup(popupHtml(p,i), {maxWidth:250});
-    dayMarkers.push(m);
+  list.querySelectorAll('.place-item[data-i]').forEach(item=>{
+    item.querySelector('.pi-toggle').onclick = (e)=>{ e.stopPropagation(); item.classList.toggle('open'); };
+    item.onclick = (e)=>{
+      if (e.target.closest('a')) return;
+      if (e.target.closest('.pi-toggle')) return;
+      if (e.target.closest('.pi-detail')) return;
+      list.querySelectorAll('.place-item[data-i]').forEach(x=>x.classList.remove('active'));
+      item.classList.add('active');
+      $('#mapFrame').src = gmapEmbed(places[+item.dataset.i].map);
+    };
   });
-  if (pts.length > 1) L.polyline(pts, {color:'#c2542b', weight:3, opacity:.55, dashArray:'7 7'}).addTo(mapLayer);
-
-  // 맛집 대안 핀 (Ⓐ)
-  if ($('#showAlts').checked){
-    FOOD.forEach(g=>g.items.forEach(f=>{
-      if (f.main || f.day !== mapDay+1 || !f.ll) return;
-      L.marker(f.ll, {icon:pinIcon('pin-alt','A')}).addTo(mapLayer)
-        .bindPopup(`<div class="lpop"><b>Ⓐ ${esc(f.n)}</b><div class="lp-meta">맛집 대안 · ${esc(f.type)}</div><div>${esc(f.rev)}.<br><b style="color:#c2542b">추천메뉴: ${esc(f.menu)}</b></div>${f.hours?`<div class="lp-row">🕐 ${esc(f.hours)}</div>`:''}<div class="lp-row"><a href="${gmapSearch(f.map)}" target="_blank" rel="noopener">📍 구글맵에서 열기</a></div></div>`, {maxWidth:250});
-      pts.push(f.ll);
-    }));
-  }
-
-  // 내 장소 (⭐)
-  state.places.forEach(c=>{
-    if (c.day !== mapDay+1 || !c.ll) return;
-    L.marker(c.ll, {icon:pinIcon('pin-star','★')}).addTo(mapLayer)
-      .bindPopup(`<div class="lpop"><b>⭐ ${esc(c.n)}</b>${c.memo?`<div>${esc(c.memo)}</div>`:''}<div class="lp-row"><a href="${gmapSearch(c.n)}" target="_blank" rel="noopener">📍 구글맵에서 열기</a></div></div>`);
-    pts.push(c.ll);
+  list.querySelectorAll('.place-item[data-alt]').forEach(item=>{
+    item.querySelector('.pi-toggle').onclick = (e)=>{ e.stopPropagation(); item.classList.toggle('open'); };
+    item.onclick = (e)=>{
+      if (e.target.closest('a')) return;
+      if (e.target.closest('.pi-toggle')) return;
+      if (e.target.closest('.pi-detail')) return;
+      $('#mapFrame').src = gmapEmbed(alts[+item.dataset.alt].map);
+    };
   });
-
-  setTimeout(()=>{
-    lmap.invalidateSize();
-    if (pts.length) lmap.fitBounds(L.latLngBounds(pts), {padding:[35,35], maxZoom:16});
-  }, 60);
-
-  list.querySelectorAll('.place-item[data-i]').forEach(b=>b.onclick=()=>{
-    list.querySelectorAll('.place-item').forEach(x=>x.classList.remove('active'));
-    b.classList.add('active');
-    const m = dayMarkers[+b.dataset.i];
-    if (m){ lmap.setView(m.getLatLng(), 16); m.openPopup(); }
-    else window.open(gmapSearch(places[+b.dataset.i].map),'_blank');
+  list.querySelectorAll('.place-item[data-cp]').forEach(item=>{
+    item.onclick = (e)=>{
+      if (e.target.closest('a')) return;
+      const c = state.places.filter(x=>x.day===mapDay+1)[+item.dataset.cp];
+      if (c) $('#mapFrame').src = gmapEmbed(c.n);
+    };
   });
-  list.querySelectorAll('.place-item[data-cp]').forEach(b=>b.onclick=()=>{
-    const c = state.places.filter(x=>x.day===mapDay+1)[+b.dataset.cp];
-    if (c && c.ll) lmap.setView(c.ll, 16);
-  });
-}
-
-/* ===== 내 장소 가져오기 (Nominatim 지오코딩) ===== */
-async function geocode(q){
-  const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q);
-  const r = await fetch(url, {headers:{'Accept-Language':'ko'}});
-  const j = await r.json();
-  return j[0] ? [+j[0].lat, +j[0].lon] : null;
 }
 
 function renderCpList(){
   $('#cpList').innerHTML = state.places.length ? state.places.map((c,i)=>`
     <div class="cp-item">
       <span class="cp-day">DAY ${c.day}</span>
-      <span style="flex:1">${esc(c.n)}${c.memo?`<span class="cp-memo">${esc(c.memo)}</span>`:''}${c.ll?'':'<span class="cp-memo">⚠️ 위치 못 찾음 — 리스트에만 표시</span>'}</span>
+      <span style="flex:1">${esc(c.n)}${c.memo?`<span class="cp-memo">${esc(c.memo)}</span>`:''}</span>
       <a class="maplink" target="_blank" rel="noopener" href="${gmapSearch(c.n)}">📍</a>
       <button class="del-btn" data-i="${i}">✕</button>
     </div>`).join('') : '<p class="muted">아직 추가한 장소가 없어요. 구글맵 리스트의 장소 이름을 붙여넣어 보세요!</p>';
@@ -1098,23 +1108,13 @@ function renderCpList(){
 function initCustomPlaces(){
   $('#cpDay').innerHTML = DAYS.map(d=>`<option value="${d.num}">DAY ${d.num} (${d.date})</option>`).join('');
   $('#showAlts').onchange = ()=>renderMap();
-  $('#cpAdd').onclick = async ()=>{
+  $('#resetRouteBtn').onclick = ()=>renderMap();
+  $('#cpAdd').onclick = ()=>{
     const n = $('#cpName').value.trim(), memo = $('#cpMemo').value.trim(), day = +$('#cpDay').value;
     if (!n){ alert('장소 이름을 입력해주세요!'); return; }
-    $('#cpAdd').disabled = true; $('#cpAdd').textContent = '위치 찾는 중…';
-    let ll = null;
-    try {
-      ll = await geocode(n);
-      if (!ll) ll = await geocode(n + (day===4 ? ', Firenze, Italia' : ', Roma, Italia'));
-    } catch(e){ /* 오프라인 등 */ }
-    if (!ll && !confirm('위치를 찾지 못했어요 😥 (이름을 더 구체적으로: 상호 + Roma)\n위치 없이 리스트에만 추가할까요?')){
-      $('#cpAdd').disabled = false; $('#cpAdd').textContent = '⭐ 핀 추가';
-      return;
-    }
-    state.places.push({n, memo, day, ll});
+    state.places.push({n, memo, day});
     store.set('places', state.places);
     $('#cpName').value=''; $('#cpMemo').value='';
-    $('#cpAdd').disabled = false; $('#cpAdd').textContent = '⭐ 핀 추가';
     renderCpList(); renderMap();
   };
   renderCpList();
@@ -1152,9 +1152,30 @@ function renderEstimates(){
   $('#estimateBody').innerHTML = ESTIMATES.map(([name, desc, amt, isKrw])=>{
     const krw = isKrw ? amt : amt * r;
     total += krw;
-    return `<tr><td>${name}</td><td class="muted">${desc}</td><td class="num">${isKrw ? won(amt) : `${eur(amt)} ≈ ${won(krw)}`}</td></tr>`;
+    const disp = isKrw ? `${won(amt)} ≈ ${eur(amt/r)}` : `${eur(amt)} ≈ ${won(krw)}`;
+    return `<tr><td>${name}</td><td class="muted">${desc}</td><td class="num">${disp}</td></tr>`;
   }).join('');
-  $('#estimateTotal').textContent = '약 ' + won(total);
+  $('#estimateTotal').textContent = `약 ${won(total)} ≈ ${eur(total/r)}`;
+}
+
+async function fetchLiveRate(silent){
+  const status = $('#rateStatus');
+  try{
+    if (!silent) status.textContent = '환율 조회 중…';
+    const res = await fetch('https://api.frankfurter.app/latest?from=EUR&to=KRW');
+    const data = await res.json();
+    const rate = data && data.rates && data.rates.KRW;
+    if (!rate) throw new Error('no rate');
+    state.rate = Math.round(rate * 10) / 10;
+    store.set('rate', state.rate);
+    $('#rateInput').value = state.rate;
+    status.textContent = `✅ 실시간 환율 적용 (${data.date} 기준, 1€=${state.rate}원) · 수동으로 바꿔도 자동 저장돼요`;
+    renderEstimates(); renderExpenses();
+  }catch(e){
+    status.textContent = silent
+      ? '(자동 환율 조회 실패 — 수동 입력값 사용 중. 🔄 버튼으로 다시 시도)'
+      : '❌ 환율을 가져오지 못했어요 (오프라인이거나 API 제한) — 수동으로 입력해주세요';
+  }
 }
 
 function renderExpenses(){
@@ -1185,8 +1206,10 @@ function initBudget(){
   $('#rateInput').oninput = e=>{
     state.rate = +e.target.value || 1600;
     store.set('rate', state.rate);
+    $('#rateStatus').textContent = '(수동 입력값 · 자동 저장됨)';
     renderEstimates(); renderExpenses();
   };
+  $('#rateRefresh').onclick = ()=>fetchLiveRate(false);
   $('#expAdd').onclick = ()=>{
     const name = $('#expName').value.trim(), amt = +$('#expAmt').value;
     if (!name || !amt) { alert('내용과 금액을 입력해주세요!'); return; }
@@ -1196,6 +1219,7 @@ function initBudget(){
     renderExpenses();
   };
   renderEstimates(); renderExpenses();
+  fetchLiveRate(true);
 }
 
 /* ============================================================
