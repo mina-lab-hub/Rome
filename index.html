@@ -93,12 +93,14 @@
   .place-item small{display:block;color:var(--sub);font-size:.72rem}
   .map-frame{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);min-height:480px;background:#eef2f5}
   .map-frame iframe{width:100%;height:100%;min-height:480px;border:0;display:block}
-  .map-fallback{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;min-height:480px;background:#f4efe8;font-size:.88rem;color:var(--sub)}
   .place-item{flex-direction:column;align-items:stretch;gap:0;cursor:pointer}
   .place-item .pi-top{display:flex;align-items:center;gap:10px;width:100%}
   .place-item .pi-detail{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:.8rem;text-align:left;color:#5c4f42}
   .place-item.open .pi-detail{display:block}
-  .place-item .pi-detail .pd-row{margin-bottom:4px}
+  .pd-row{margin-bottom:4px}
+  .gpop{font-family:inherit;font-size:.82rem;line-height:1.5;max-width:230px}
+  .gpop b{font-size:.88rem}
+  .gpop .gp-meta{color:#8a7a6b;font-size:.74rem;margin:2px 0 4px}
   .place-item .pi-toggle{margin-left:auto;flex:0 0 auto;font-size:.72rem;color:var(--sub)}
   .map-toggle{display:inline-flex;align-items:center;gap:6px;font-size:.83rem;color:var(--sub);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
   .map-toggle input{width:17px;height:17px;accent-color:var(--pink)}
@@ -222,6 +224,19 @@
 <section class="tab-panel" id="panel-map">
   <div class="notice">📍 지도는 <b>실제 구글맵</b>이에요. 기본으로는 그날의 <b>전체 동선(①→②→③ 순서로 이어지는 경로)</b>이 보이고, 왼쪽 리스트의 장소를 누르면 그 장소만 확대해서 보여줘요 — 다시 <b>"🗺️ 전체 경로 보기"</b>를 누르면 돌아갑니다. 리스트의 ▾를 누르면 예약 여부·소요시간·영업시간·꿀팁이 펼쳐져요. 실제 내비게이션(도보 길찾기)은 <b>"오늘 전체 경로 열기"</b> 버튼으로!</div>
   <div class="day-tabs" id="mapDayTabs"></div>
+  <details class="card" id="gkeyCard" style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:700">🔑 구글맵 API 키로 1·2·3 번호 핀 켜기 (선택)</summary>
+    <p class="muted" style="margin:10px 0">
+      키를 등록하면 실제 구글맵 위에 <b>번호 핀 + 경로선 + 클릭 시 상세정보 팝업</b>이 표시돼요. 키가 없으면 구글의 기본 길찾기 지도(A·B·C 핀)로 보여집니다.
+      무료 발급 방법: ① <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> 접속·로그인 → ② 새 프로젝트 생성 → ③ "API 및 서비스 → 라이브러리"에서 <b>Maps JavaScript API</b> 검색 후 사용 설정 → ④ "사용자 인증 정보 → API 키 만들기"로 키 발급·복사 → ⑤ 아래에 붙여넣기.
+      ⚠️ 발급 시 구글이 결제수단(카드) 등록을 요구하지만, 매달 $200 무료 크레딧 범위 안에서는 절대 과금되지 않아요(이 사이트 사용량은 무료 크레딧의 극히 일부).
+    </p>
+    <div class="form-row">
+      <input type="text" id="gkeyInput" placeholder="구글맵 API 키 붙여넣기" style="flex:1;min-width:200px">
+      <button class="btn btn-primary" id="gkeySave">저장 & 새로고침</button>
+      <button class="btn btn-ghost" id="gkeyClear">키 삭제(기본 지도로)</button>
+    </div>
+  </details>
   <div class="day-actions" style="margin-bottom:14px">
     <a class="btn btn-primary" id="routeLink" target="_blank" rel="noopener">🚶 오늘 전체 경로 구글맵에서 열기</a>
     <button class="btn btn-ghost" id="resetRouteBtn">🗺️ 전체 경로 보기</button>
@@ -230,6 +245,7 @@
   <div class="map-layout">
     <div class="place-list" id="placeList"></div>
     <div class="map-frame">
+      <div id="gmapCanvas" style="width:100%;height:100%;min-height:480px;display:none"></div>
       <iframe id="mapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
     </div>
   </div>
@@ -518,8 +534,8 @@ const DAYS = [
      hours:'월~토 진행 (일요일 박물관 휴관 — 우리는 월요일이라 OK)', cost:'사전 결제 완료 + 성 베드로 예약비 €7 현장 지불(현금 준비!)', resv:true,
      prep:'예약 바우처, 여권, 어깨·무릎 가리는 복장(필수!), 물통, €7 현금, 수신기용 이어폰(제공 여부 바우처 확인)',
      tip:'박물관→성당 연결 통로로 이동해 줄 스킵! 시스티나 내부는 사진·대화 금지. 투어 종료 지점이 성 베드로 대성당이라 오후 동선이 자연스럽게 이어져요.'},
-    {t:'13:30', cat:'food', name:'점심 — 보르고 피오 지구', desc:'투어 종료 후 도보 5분 — 테이크아웃 생파스타나 트라토리아', map:'Borgo Pio, Roma',
-     hours:'12:00~15:00', cost:'€10~20', tip:'관광지 코앞치고 합리적인 동네. 저렴하게는 생파스타 테이크아웃(€7~10)도 훌륭해요. (대안은 맛집 탭!)'},
+    {t:'13:30', cat:'food', name:'Pastasciutta 🍝 — 테이크아웃 생파스타 점심', desc:'투어 종료 후 도보 5분, 보르고 피오 지구 — 저렴하고 회전 빠른 생파스타 전문', map:'Pastasciutta, Via delle Grazie 5, Roma',
+     hours:'점심 위주', cost:'€7~10', tip:'관광지 코앞치고 합리적인 동네. 까르보나라가 인기 메뉴! 포장해서 근처 벤치에서 먹어도 좋아요. (못 가면 → 맛집 탭의 대안 참고)'},
     {t:'14:45', cat:'sight', name:'(옵션) 쿠폴라 돔 등반 🌇', desc:'로마 최고의 전망 — 성 베드로 광장이 열쇠 모양으로 내려다보여요', map:'Cupola di San Pietro, Vaticano',
      hours:'07:30~18:00경 · 현장 구매', cost:'엘리베이터+계단 320개 €10 / 전체 계단 551개 €8',
      tip:'투어에서 성당 내부는 봤으니 전망만 목표로 가볍게! 폐소공포 있으면 비추(꼭대기 구간 좁음). 체력 아끼려면 엘리베이터 옵션.'},
@@ -541,46 +557,47 @@ const DAYS = [
   ]
 },
 {
-  num:4, date:'8/4 (화)', title:'피렌체 당일치기', theme:'르네상스의 심장 — 두오모 · 우피치 · 가죽시장 · 티본 스테이크 (화요일: 우피치 오픈!)',
+  num:4, date:'8/4 (화)', title:'피렌체 당일치기', theme:'스타벅스 → 두오모 → 가죽시장 → 네르보네 점심 → 우피치 → 시뇨리아 → 두오모뷰 스테이크 저녁(예약)',
   items:[
     {t:'06:30', cat:'hotel', name:'기상 → 테르미니역 도보 7분', desc:'호텔 위치 최강 활용하는 날!', prep:'기차표 QR, 여권, 선크림, 물통. 짐은 가볍게',
      tip:'역 안 Venchi나 카페에서 아침 조달 가능.'},
     {t:'07:20', cat:'transit', name:'고속열차 로마 → 피렌체 SMN 🚄', desc:'Frecciarossa/Italo 약 1시간 32분', map:'Roma Termini',
      cost:'편도 €20~50 (조기예약 필수!)', resv:true, tip:'좌석 지정제라 예약 필수. 이탈로가 보통 조금 더 저렴. 진행 방향 왼쪽 자리에서 토스카나 풍경 🌾'},
-    {t:'09:00', cat:'walk', name:'피렌체 도착 → 두오모까지 도보 10분', desc:'산타 마리아 노벨라역에서 구시가로', map:'Firenze Santa Maria Novella',
+    {t:'09:00', cat:'walk', name:'피렌체 도착 🚉', desc:'산타 마리아 노벨라역 — 오늘 하루는 전부 도보권!', map:'Firenze Santa Maria Novella',
      tip:'피렌체 구시가는 전부 도보권 — 오늘 교통비 0원!'},
-    {t:'09:30', cat:'art', name:'두오모 광장 — 산타 마리아 델 피오레 🏰', desc:'브루넬레스키의 붉은 돔, 조토의 종탑, 세례당 "천국의 문"', map:'Cattedrale di Santa Maria del Fiore, Firenze',
+    {t:'09:10', cat:'cafe', name:'스타벅스 (SMN역 지하상가) ☕', desc:'역 지하 쇼핑가에 있어 도착하자마자 바로 — 커피 한 잔 하며 하루 시작', map:'Starbucks, Firenze Santa Maria Novella',
+     hours:'역 운영시간에 준함(대략 06:00~21:00)', cost:'€4~7',
+     tip:'개찰구 근처 지하상가라 짐 들고도 편하게 들를 수 있어요. 화장실도 여기서 미리!'},
+    {t:'10:00', cat:'art', name:'두오모 광장 — 산타 마리아 델 피오레 🏰', desc:'브루넬레스키의 붉은 돔, 조토의 종탑, 세례당 "천국의 문" — 역에서 도보 8분', map:'Cattedrale di Santa Maria del Fiore, Firenze',
      hours:'대성당 내부 10:15~15:45 (무료) · 광장 24시간', free:true,
-     tip:'외관의 흰색·초록·분홍 대리석이 하이라이트라 밖에서만 봐도 충분히 감동. 아침 빛에 사진이 제일 잘 나와요.'},
-    {t:'10:30', cat:'sight', name:'(옵션) 쿠폴라 or 조토의 종탑 등반', desc:'피렌체 전경 — 쿠폴라는 예약 필수, 종탑은 상대적으로 여유', map:'Campanile di Giotto, Firenze',
-     hours:'08:15~18:45경', cost:'Brunelleschi Pass €30 (돔+종탑+세례당 등 통합)', resv:true,
-     tip:'쿠폴라 등반 시간대 예약이 꽉 차면 종탑으로 대체 — 오히려 "돔이 보이는 뷰"는 종탑이 승자!'},
-    {t:'11:30', cat:'shop', name:'산 로렌초 가죽시장 🛍️', desc:'가죽 재킷·가방·벨트 노점 — 흥정 필수!', map:'Mercato di San Lorenzo, Firenze',
+     tip:'외관의 흰색·초록·분홍 대리석이 하이라이트라 밖에서만 봐도 충분히 감동. 오늘은 일정이 빡빡해 외관 위주로, 시간 남으면 무료인 대성당 내부만 살짝!'},
+    {t:'11:00', cat:'shop', name:'산 로렌초 가죽시장 🛍️', desc:'가죽 재킷·가방·벨트 노점 — 흥정 필수! 두오모에서 도보 5분', map:'Mercato di San Lorenzo, Firenze',
      hours:'09:00~19:00경 (노점)', tip:'첫 부르는 값의 60~70%부터 흥정 시작. 진짜 가죽 확인: 냄새+단면. 옆 중앙시장 건물 1층은 식재료 천국.'},
-    {t:'12:30', cat:'food', name:'점심 — 중앙시장 2층 푸드코트 or 람프레도토', desc:'피렌체 명물 곱창버거 람프레도토(€5) 도전 or 푸드코트에서 골라먹기', map:'Mercato Centrale, Firenze',
-     hours:'푸드코트 ~24:00 · 노점 점심시간', cost:'€5~15',
-     tip:'미식 모험 코스! 부담스러우면 같은 건물 파스타·피자 코너로. 시원한 실내라 한낮 피하기도 좋아요.'},
-    {t:'14:00', cat:'art', name:'우피치 미술관 🎨 — 르네상스의 정수', desc:'보티첼리 <비너스의 탄생>·<봄>, 다빈치 <수태고지>, 미켈란젤로, 카라바조…', map:'Galleria degli Uffizi, Firenze',
+    {t:'12:00', cat:'food', name:'다 네르보네 곱창버거 점심 🥪', desc:'중앙시장(Mercato Centrale) 1층 노포 스탠드 — 피렌체 명물 람프레도토', map:'Da Nerbone, Mercato Centrale, Firenze',
+     hours:'시장 영업시간 내 점심때 (~15:00경, 저녁엔 미영업일 수 있음)', cost:'€5~7',
+     prep:'현금 소지 추천, 서서 먹는 스탠딩 형태', tip:'1872년부터의 원조 람프레도토(내장 샌드위치) 맛집 — 줄이 김, 점심 피크(12:30~13:30) 살짝 피하면 좋아요. "bagnato(소스에 살짝 적셔서)"로 주문하는 게 국룰!'},
+    {t:'13:00', cat:'sight', name:'자유 시간 — 두오모 쿠폴라 등반(옵션) or 추가 쇼핑', desc:'점심 소화 겸 여유 시간 — 체력 되면 쿠폴라 등반, 아니면 산 로렌초 주변 쇼핑 이어가기', map:'Campanile di Giotto, Firenze',
+     hours:'쿠폴라 08:15~18:45경(예약 필수)', cost:'쿠폴라 포함 Brunelleschi Pass €30',
+     tip:'저녁 8시 예약이 있어서 우피치를 압축 관람해야 해요 — 체력 아끼고 싶으면 이 시간은 그냥 카페에서 쉬거나 가벼운 쇼핑으로 대체해도 좋아요.'},
+    {t:'15:15', cat:'walk', name:'우피치 방향 이동', desc:'폰테 베키오를 살짝 경유하며 도보 이동 (약 15분)', map:'Ponte Vecchio, Firenze',
+     hours:'24시간', free:true, tip:'아르노 강 위 금세공 상점 다리 — 지나가는 길에 사진만 빠르게! 옆 다리(Ponte Santa Trinita)에서 찍는 각도가 더 예뻐요.'},
+    {t:'16:30', cat:'art', name:'우피치 미술관 🎨 — 하이라이트 압축 관람', desc:'보티첼리 <비너스의 탄생>·<봄> 위주로 약 1시간 — 저녁 예약 때문에 짧게!', map:'Galleria degli Uffizi, Firenze',
      hours:'화~일 08:15~18:30 · 월요일 휴관', cost:'€25 + 예약비 €4', resv:true,
      prep:'공식 사이트(B-ticket) 예약 필수 — 8월은 몇 주 전 매진, 큰 가방 물품보관소',
-     tip:'월요일 휴관이라 화요일(오늘)로 배치! 하이라이트만 봐도 2시간. 10·11·35번 방(보티첼리)은 꼭. 창문에서 폰테 베키오 뷰도 놓치지 마세요.'},
-    {t:'16:30', cat:'walk', name:'시뇨리아 광장 & 베키오 궁전', desc:'다비드상(복제) · 넵튠 분수 · 야외 조각 갤러리(로자 데이 란치)', map:'Piazza della Signoria, Firenze',
-     hours:'24시간', free:true, tip:'로자 데이 란치는 무료 야외 조각미술관 — 첼리니의 페르세우스 진품이 그냥 서 있어요.'},
-    {t:'17:00', cat:'sight', name:'폰테 베키오 🌉', desc:'아르노 강 위 금세공 상점 다리 — 피렌체의 상징', map:'Ponte Vecchio, Firenze',
-     hours:'24시간', free:true, tip:'다리 위보다 옆 다리(Ponte Santa Trinita)에서 찍는 폰테 베키오가 진짜 포토스팟!'},
-    {t:'17:45', cat:'walk', name:'미켈란젤로 광장 🌅', desc:'피렌체 전경 파노라마 — 두오모부터 아르노강까지 한눈에', map:'Piazzale Michelangelo, Firenze',
-     hours:'24시간', free:true, tip:'도보 30분(오르막) or 버스. 일몰(20:40경)까지 있으면 최고지만 기차 시간과 트레이드오프 — 낮 전경도 충분히 멋져요.'},
-    {t:'19:00', cat:'food', name:'저녁 — 비스테카 알라 피오렌티나 🥩', desc:'키안티 와인과 티본 스테이크 (보통 1kg~, 2인 셰어)', map:'Trattoria Dall\'Oste, Firenze',
-     hours:'~22:30', cost:'스테이크 1kg €50~60 + 와인', prep:'인기집 예약 추천 (구글맵/전화)',
-     tip:'레어~미디엄레어가 기본(웰던 주문하면 슬퍼하십니다). 산타 마리아 노벨라 화장품 본점이 근처 — 저녁 전 잠깐 들르기 가능!'},
-    {t:'20:45', cat:'transit', name:'SMN역 이동 → 로마행 열차', desc:'저녁 식당에서 역까지 도보 10~15분', map:'Firenze Santa Maria Novella',
-     tip:'21시대 열차 예약해두기. 플랫폼은 출발 10분 전쯤 전광판에 떠요.'},
-    {t:'21:10', cat:'transit', name:'고속열차 피렌체 → 로마 🚄', desc:'약 1시간 32분 — 꿀잠 타임', cost:'편도 €20~50', resv:true, tip:'테르미니 도착 후 호텔까지 도보 7분. 밤 역 주변 소지품 주의!'},
-    {t:'23:00', cat:'hotel', name:'숙소 복귀 & 휴식', desc:'수고했어요! 내일은 늦잠 살짝 OK', tip:'가죽시장 전리품 정리하고 택스리펀 영수증 모아두기.'},
+     tip:'⚠️ 18시 저녁 예약이 있어서 1~1.25시간 안에 봐야 해요. 10·11·35번 방(보티첼리) 위주로 직진! 우피치를 더 여유롭게 보고 싶으면 저녁 예약을 18:30 이후로 옮기는 것도 고려해보세요.'},
+    {t:'17:45', cat:'walk', name:'시뇨리아 광장 & 베키오 궁전', desc:'다비드상(복제) · 넵튠 분수 · 야외 조각 갤러리(로자 데이 란치) — 우피치 바로 옆(도보 1분)', map:'Piazza della Signoria, Firenze',
+     hours:'24시간', free:true, tip:'로자 데이 란치는 무료 야외 조각미술관 — 첼리니의 페르세우스 진품이 그냥 서 있어요. 사진만 빠르게 찍고 두오모로 이동!'},
+    {t:'18:00', cat:'food', name:'저녁 — La Cupola Steakhouse 🥩 (예약 완료 ✅)', desc:'두오모 광장 바로 위 — 두오모 뷰 보며 즐기는 비스테카 알라 피오렌티나', map:'Ristorante la Cupola Steakhouse, Piazza del Duomo 47/R, Firenze',
+     hours:'예약 18:00', cost:'스테이크(1kg~, 2인 셰어) €60~80 + 와인', resv:true,
+     prep:'시뇨리아 광장에서 도보 8분 — 17:50까지는 출발!', tip:'평점 4.8(리뷰 4,000+)의 인기 스테이크하우스. 두오모가 보이는 뷰와 친절한 서비스로 호평 많음, 비스테카 알라 피오렌티나가 시그니처. 가격대는 높은 편이지만 위치·뷰·맛 대비 만족스럽다는 후기 다수 (일부 "업셀링 있었다"는 후기도 있으니 주문 전 가격 한 번 확인!).'},
+    {t:'20:00', cat:'transit', name:'SMN역 이동 → 로마행 열차', desc:'두오모에서 역까지 도보 8분', map:'Firenze Santa Maria Novella',
+     tip:'저녁 식사가 길어질 수 있으니 20시대 열차로 여유있게 예약해두기. 플랫폼은 출발 10분 전쯤 전광판에 떠요.'},
+    {t:'20:30', cat:'transit', name:'고속열차 피렌체 → 로마 🚄', desc:'약 1시간 32분 — 꿀잠 타임', cost:'편도 €20~50', resv:true, tip:'테르미니 도착 후 호텔까지 도보 7분. 밤 역 주변 소지품 주의!'},
+    {t:'22:15', cat:'hotel', name:'숙소 복귀 & 휴식', desc:'수고했어요! 내일은 늦잠 살짝 OK', tip:'가죽시장 전리품 정리하고 택스리펀 영수증 모아두기.'},
   ]
 },
 {
-  num:5, date:'8/5 (수)', title:'스페인 광장 · 보르게세 · 쇼핑', theme:'로마의 휴일 코스 → 공원 피크닉 → 폼피 티라미수 → 쇼핑 → 마지막 밤',
+  num:5, date:'8/5 (수)', title:'스페인 광장 · 보르게세 · 바르베리니 · 쇼핑', theme:'로마의 휴일 코스 → 공원 피크닉 → 바르베리니 미술관 → 폼피 티라미수 → 쇼핑 → 마지막 밤',
   items:[
     {t:'07:00', cat:'cafe', name:'숙소 앞 카페 — 빵 & 커피', desc:'느긋하게 이탈리아식 아침', cost:'€3~4', tip:'오늘은 걷기 반, 쇼핑 반! 편한 신발+예쁜 옷 조합으로.'},
     {t:'08:00', cat:'sight', name:'스페인 광장 — 아침 첫 코스 🎬', desc:'<로마의 휴일> 오드리 헵번 계단 — 아침이라 인파 없이 계단샷 가능!', map:'Piazza di Spagna, Roma',
@@ -593,10 +610,10 @@ const DAYS = [
     {t:'10:00', cat:'walk', name:'보르게세 공원 피크닉 🧺', desc:'로마의 센트럴파크 — 호수(라게토)에서 보트 구경, 꽃·간식 사서 나무 그늘 피크닉', map:'Laghetto di Villa Borghese, Roma',
      hours:'해 뜰 때~해 질 때', free:true, prep:'피크닉 간식(오는 길 카페/마켓), 돗자리 대용 스카프',
      tip:'보트는 20분에 €4 — 안 타고 호수 옆 신전 뷰만 봐도 충분히 낭만. 자전거·전동킥보드 대여도 있어요.'},
-    {t:'11:00', cat:'art', name:'보르게세 미술관 🖼️ (강력 추천 옵션)', desc:'베르니니 <아폴로와 다프네>·<프로세르피나의 납치>, 카라바조 — 미술 덕후 필수 코스', map:'Galleria Borghese, Roma',
-     hours:'화~일 09:00~19:00 · 월 휴관 · 2시간 타임슬롯 완전 예약제', cost:'€15 + 예약비', resv:true,
-     tip:'초안에 없었지만 미술/역사 관심사라면 로마 1티어 미술관이라 추가했어요! 예약 실패 시 이 시간은 공원 여유+낮잠으로 대체.'},
-    {t:'13:15', cat:'food', name:'점심 — 스페인 광장 근처 가볍게', desc:'파스티피치오(테이크아웃 생파스타 €5) or 근처 트라토리아', map:'Pastificio Guerra, Via della Croce 8, Roma',
+    {t:'11:00', cat:'art', name:'팔라초 바르베리니(바르베리니 미술관) 🖼️', desc:'카라바조 <홀로페르네스의 목을 베는 유디트>, 라파엘로 <라 포르나리나> — 보르게세 공원에서 도보 20분(비아 베네토 경유)', map:'Palazzo Barberini, Roma',
+     hours:'화~일 10:00~19:00 · 월 휴관', cost:'€15 (매월 첫째 일요일 무료)',
+     tip:'보르게세 미술관은 2시간 타임슬롯 완전 예약제라 일정이 빡빡해 대신 이곳으로! 예약 없이 당일 입장 가능해 시간에 훨씬 여유로워요. 화려한 나선 계단(보로미니 설계)도 놓치지 마세요. 가는 길에 지나는 비아 베네토는 <달콤한 인생> 촬영지로 유명한 거리.'},
+    {t:'12:45', cat:'food', name:'점심 — 스페인 광장 근처 가볍게', desc:'파스티피치오(테이크아웃 생파스타 €5) or 근처 트라토리아', map:'Pastificio Guerra, Via della Croce 8, Roma',
      hours:'13:00~ (파스티피치오는 점심 한정)', cost:'€5~15', tip:'현지인 줄 서는 €5 파스타 맛집 — 오늘의 파스타 2종 중 선택. 쇼핑 전 가볍게가 딱!'},
     {t:'14:00', cat:'cafe', name:'폼피 티라미수 🍰 — 로마 3대 티라미수', desc:'클래식 + 딸기, 두 개 다 도전 (2인이니까 가능!)', map:'Pompi, Via della Croce 82, Roma',
      hours:'10:30~21:30경', cost:'개당 €5 내외', tip:'테이크아웃 컵 형태라 근처 계단·그늘에서 먹기 좋아요. 피스타치오 맛도 숨은 강자.'},
@@ -634,8 +651,9 @@ const DAYS = [
 const ESTIMATES = [
   ['✈️ 항공', '티웨이 인천↔로마 왕복 (시기별 변동)', 1100000, true],
   ['🏨 숙박', 'The Hive Hotel 5박 ÷ 2인', 600000, true],
-  ['🍝 식비', '6일 × 약 €55 (아침 간단·점심·저녁·젤라토)', 330, false],
-  ['🎫 입장료', '바티칸 €25 · 우피치 €29 · 판테온 €5 · 쿠폴라 €10 · 보르게세 €17 · (콜로세움 내부 시 +€18)', 90, false],
+  ['🍝 식비', '6일 × 약 €55 (아침 간단·점심·저녁·젤라토, La Cupola 저녁 등 특별 식사 포함)', 330, false],
+  ['🎫 바티칸 투어 (예약완료)', '마이리얼트립 사전결제 1인 + 성 베드로 현장 €7', 75000, true],
+  ['🎫 입장료', '우피치 €29 · 팔라초 바르베리니 €15 · 쿠폴라 €10(옵션) · (콜로세움 내부 시 +€18) · 판테온은 겉구경이라 무료', 54, false],
   ['🚄 피렌체 왕복', '고속열차 조기예약 기준', 60, false],
   ['🚇 시내·공항 교통', '레오나르도 익스프레스 왕복 €28 + 지하철·버스', 45, false],
   ['💶 예비비', '팁·코페르토·긴급 상황', 50, false],
@@ -726,12 +744,13 @@ const PACKING = {
 /* ===== 예약 체크리스트 ===== */
 const RESERVATIONS = [
   ['바티칸 가이드 투어 ✅ 예약 완료!', '마이리얼트립 오전 투어(박물관+시스티나+성 베드로) 09:05~13:30 · 성 베드로 예약비 €7 현장 지불(현금) · 미팅 장소·수신기 안내는 예약 바우처 확인 (8/3 월)', '완료 🎉'],
-  ['우피치 미술관', '공식 B-ticket — 8월은 수 주 전 매진 (8/4 화 방문)', '최대한 빨리'],
-  ['로마↔피렌체 고속열차', 'Trenitalia/Italo — 빨리 살수록 반값 (8/4 화 07시대·21시대)', '최대한 빨리'],
-  ['보르게세 미술관 (옵션)', '완전 예약제 2시간 슬롯 — galleriaborghese.it (8/5 수 11시)', 'D-30 전후'],
-  ['판테온', '공식 사이트 €5 — 일요일 미사 시간 피해 09시 (8/2 일)', 'D-14면 충분'],
+  ['우피치 미술관', '공식 B-ticket — 8월은 수 주 전 매진 (8/4 화 16:30 방문, 저녁 예약 때문에 압축 관람)', '최대한 빨리'],
+  ['로마↔피렌체 고속열차', 'Trenitalia/Italo — 빨리 살수록 반값 (8/4 화 07시대·20시대)', '최대한 빨리'],
+  ['La Cupola Steakhouse ✅ 예약 완료!', '두오모 광장 뷰 스테이크하우스 18:00 (8/4 화)', '완료 🎉'],
+  ['판테온', '공식 사이트 €5 — 일요일 미사 시간 피해 09시 (8/2 일) · 이번 일정은 겉구경만이라 예약 불필요', '해당 없음'],
   ['콜로세움 내부 (옵션)', '야경은 외부 무료라 필수 아님. 내부 원하면 공식 사이트 D-30 오픈 즉시', '원할 경우만'],
   ['두오모 쿠폴라 등반 (옵션)', 'Brunelleschi Pass — 등반 시간 지정제 (8/4 화)', '원할 경우만'],
+  ['팔라초 바르베리니', '예약 불필요, 당일 현장 구매 가능 (8/5 수 11시)', '불필요'],
   ['인기 식당 2~3곳', '트라스테베레·몬티·피렌체 스테이크 — 구글맵 예약', 'D-7 전후'],
 ];
 
@@ -779,7 +798,7 @@ const GEO = {
   'Via del Babuino, Roma':[41.9078,12.4790],
   'Terrazza del Pincio, Roma':[41.9109,12.4787],
   'Laghetto di Villa Borghese, Roma':[41.9137,12.4853],
-  'Galleria Borghese, Roma':[41.9142,12.4922],
+  'Palazzo Barberini, Roma':[41.9036,12.4886],
   'Pastificio Guerra, Via della Croce 8, Roma':[41.9056,12.4812],
   'Pompi, Via della Croce 82, Roma':[41.9060,12.4795],
   'Via del Corso, Roma':[41.9010,12.4795],
@@ -791,6 +810,8 @@ const GEO = {
   'Cleto - La porta del Colosseo, Via del Buon Consiglio, Roma':[41.8938,12.4912],
   "Trattoria Pizzeria Luzzi dal 1945, Via di San Giovanni in Laterano 88, Roma":[41.8885,12.4965],
   'Li Rioni, Via dei Santi Quattro 24, Roma':[41.8899,12.4952],
+  'Starbucks, Firenze Santa Maria Novella':[43.7764,11.2481],
+  'Ristorante la Cupola Steakhouse, Piazza del Duomo 47/R, Firenze':[43.7733,11.2565],
 };
 
 /* ===== 소요시간 (관광/쇼핑 스팟) ===== */
@@ -813,8 +834,6 @@ const DUR = {
   'Basilica di Santa Maria in Trastevere, Roma':'20~30분 · 무료',
   'Cattedrale di Santa Maria del Fiore, Firenze':'외관+광장 40분 (내부 무료입장 +40분)',
   'Campanile di Giotto, Firenze':'등반 약 1시간 · 통합권 예약 권장',
-  'Mercato di San Lorenzo, Firenze':'40분~1시간 · 흥정 필수',
-  'Galleria degli Uffizi, Firenze':'2~2.5시간 · 예약 필수',
   'Piazza della Signoria, Firenze':'30분 · 무료 야외 조각관',
   'Ponte Vecchio, Firenze':'20~30분',
   'Piazzale Michelangelo, Firenze':'40분 (왕복 이동 포함 1.5시간)',
@@ -822,8 +841,10 @@ const DUR = {
   'Via del Babuino, Roma':'20~30분 산책',
   'Terrazza del Pincio, Roma':'30~40분',
   'Laghetto di Villa Borghese, Roma':'1시간~ (피크닉 여유껏)',
-  'Galleria Borghese, Roma':'딱 2시간 (타임슬롯 고정) · 완전 예약제',
+  'Palazzo Barberini, Roma':'1~1.5시간 · 예약 불필요',
   'Via del Corso, Roma':'쇼핑 2~2.5시간',
+  'Mercato di San Lorenzo, Firenze':'40분~1시간 · 흥정 필수',
+  'Galleria degli Uffizi, Firenze':'압축 관람 시 1~1.25시간 (여유 있으면 2~2.5시간) · 예약 필수',
 };
 
 /* ===== 맛집 리스트 (본픽 + 대안 2~3) — 리뷰 평판 기반 ===== */
@@ -855,8 +876,9 @@ const FOOD = [
   {n:"All'Antico Vinaio", day:4, type:'세계에서 가장 유명한 파니니', rev:'SNS 성지. 줄이 길지만 회전이 빨라 금방 빠진다고 함', menu:'라 파볼로사(La Favolosa)', hours:'10:00~22:00', cost:'€7~9', map:"All'Antico Vinaio, Via dei Neri 65, Firenze", ll:[43.7681,11.2577]},
   {n:'Trattoria Zà Zà', day:4, type:'시장 앞 대형 트라토리아', rev:'야외 테라스 분위기가 좋다고 함. 메뉴 다양해 취향 갈릴 때 안전픽', menu:'트러플 파스타, 리볼리타(토스카나 수프)', hours:'11:00~23:00', cost:'1인 €20~35', map:'Trattoria Za Za, Piazza del Mercato Centrale 26, Firenze', ll:[43.7768,11.2545]},
  ]},
- {g:'🥩 DAY 4 저녁 — 피렌체 스테이크', items:[
-  {n:"Trattoria Dall'Oste", main:true, day:4, type:'드라이에이징 스테이크 전문', rev:'키아니나·와규 등 소 품종별로 고를 수 있고 예약이 쉬운 편이라고 함', menu:'비스테카 알라 피오렌티나 1kg (2인), 키안티 클라시코', hours:'12:00~22:30', cost:'스테이크 1kg €50~60', map:"Trattoria Dall'Oste, Firenze", ll:[43.7738,11.2536]},
+ {g:'🥩 DAY 4 저녁 — 두오모 뷰 스테이크', items:[
+  {n:'La Cupola Steakhouse', main:true, day:4, type:'두오모 광장 뷰 스테이크하우스', rev:'평점 4.8(리뷰 4천+), 두오모가 보이는 뷰와 친절한 서비스로 호평. 가격대는 높지만 위치·맛 대비 만족스럽다는 후기 다수(일부 업셀링 후기 있음)', menu:'비스테카 알라 피오렌티나(2인 셰어)', hours:'예약제', cost:'스테이크 €60~80 + 와인', map:'Ristorante la Cupola Steakhouse, Piazza del Duomo 47/R, Firenze', ll:[43.7733,11.2565]},
+  {n:"Trattoria Dall'Oste", day:4, type:'드라이에이징 스테이크 전문', rev:'키아니나·와규 등 소 품종별로 고를 수 있고 예약이 쉬운 편이라고 함', menu:'비스테카 알라 피오렌티나 1kg (2인), 키안티 클라시코', hours:'12:00~22:30', cost:'스테이크 1kg €50~60', map:"Trattoria Dall'Oste, Firenze", ll:[43.7738,11.2536]},
   {n:'Il Latini', day:4, type:'클래식 토스카나 식당', rev:'천장에 하몽이 매달린 왁자지껄 합석 문화. 현지 분위기 만끽', menu:'티본 스테이크, 수제 라비올리', hours:'저녁 (월 휴무)', cost:'1인 €35~50', map:'Il Latini, Via dei Palchetti 6, Firenze', ll:[43.7708,11.2483]},
   {n:'Buca Mario', day:4, type:'1886년 지하 셀러 레스토랑', rev:'클래식하고 격식 있는 분위기, 예약 필수라고 함', menu:'티본 스테이크', hours:'저녁 위주', cost:'1인 €50~70', map:'Buca Mario, Piazza degli Ottaviani 16, Firenze', ll:[43.7719,11.2489]},
  ]},
@@ -870,10 +892,13 @@ const FOOD = [
   {n:'Alle Carrette', day:5, type:'몬티 화덕피자', rev:'가성비 좋고 로컬 분위기라고 함. 늦게까지 영업', menu:'마르게리타, 호박꽃(피오리 디 주카) 피자', hours:'저녁~24:00', cost:'피자 €7~11', map:'Alle Carrette, Vicolo delle Carrette 14, Roma', ll:[41.8938,12.4878]},
   {n:'Trattoria Vecchia Roma', day:5, type:'치즈휠 퍼포먼스로 유명', rev:'치즈휠에 비벼주는 파스타, 양이 많다고 함. 테르미니 쪽이라 숙소와 가까움', menu:'치즈휠 까르보나라', hours:'점심·저녁 (일 휴무)', cost:'1인 €20~30', map:'Trattoria Vecchia Roma, Via Ferruccio 12, Roma', ll:[41.8959,12.5027]},
  ]},
+ {g:'🍦 DAY 3 젤라토 — 산탄젤로 인근', items:[
+  {n:'Gelateria del Teatro', main:true, day:3, type:'장인 수제 젤라테리아', rev:'장미·샐비어 등 정원 재료를 쓴 독특한 맛으로 유명, 평가 좋음', menu:'장미맛, 샐비어&배 맛', hours:'11:00~22:00경', cost:'€3.5~', map:'Gelateria del Teatro, Via dei Coronari 65, Roma', ll:[41.9007,12.4694]},
+  {n:'Frigidarium', day:3, type:'같은 골목 젤라테리아', rev:'마무리 초코 디핑이 시그니처라고 함 — 도보 3분 거리', menu:'프리지다리움(시그니처), 화이트초코 디핑', hours:'11:00~24:00경', cost:'€3~', map:'Frigidarium, Via del Governo Vecchio 112, Roma', ll:[41.8982,12.4703]},
+ ]},
  {g:'🍦 젤라토 — 언제든', items:[
   {n:'지올리티', main:true, day:2, type:'1900년 노포 젤라테리아', rev:'교황도 먹었다는 로마 대표 젤라토. 초안 픽 그대로!', menu:'쌀(riso), 피스타치오 + 생크림(무료)', hours:'07:30~24:00', cost:'€3.5~', map:'Giolitti, Via Uffici del Vicario 40, Roma', ll:[41.9007,12.4767]},
-  {n:'Fatamorgana Monti', day:2, type:'천연재료 수제 젤라토', rev:'독특한 맛 조합이 많다고 함. 몬티 산책 중 딱', menu:'바질·호두·꿀, 피스타치오', hours:'12:00~22:00경', cost:'€3~', map:'Fatamorgana Monti, Piazza degli Zingari 5, Roma', ll:[41.8955,12.4924]},
-  {n:'Frigidarium', day:2, type:'나보나 옆 젤라테리아', rev:'마무리 초코 디핑이 시그니처라고 함', menu:'프리지다리움(시그니처), 화이트초코 디핑', hours:'11:00~24:00경', cost:'€3~', map:'Frigidarium, Via del Governo Vecchio 112, Roma', ll:[41.8982,12.4703]},
+  {n:'Fatamorgana Monti', day:2, type:'천연재료 수제 젤라토', rev:'독특한 맛 조합이 많다고 함. 저녁 콜로세오/몬티 쪽 갈 때 들르기 좋음', menu:'바질·호두·꿀, 피스타치오', hours:'12:00~22:00경', cost:'€3~', map:'Fatamorgana Monti, Piazza degli Zingari 5, Roma', ll:[41.8955,12.4924]},
   {n:'Gelateria dei Neri (피렌체)', day:4, type:'우피치 근처 로컬 젤라토', rev:'가격 착하고 맛 진하다고 함', menu:'리코타 무화과, 피스타치오', hours:'09:00~24:00경', cost:'€2.5~', map:'Gelateria dei Neri, Via dei Neri 9, Firenze', ll:[43.7683,11.2589]},
  ]},
  {g:'☕ DAY 2 아침 — 트레비 포토 카페', items:[
@@ -910,7 +935,9 @@ let state = {
   resv: store.get('resv', {}),
   flightOut: store.get('flightOut',''),
   flightIn: store.get('flightIn',''),
+  gmapsKey: store.get('gmapsKey',''),
 };
+let gmapsReady = false, gMap = null, gPolyline = null, gOverlays = [], gInfoWin = null;
 let curDay = 0, mapDay = 0;
 
 /* ============================================================
@@ -1020,10 +1047,118 @@ function placeDetailHtml(p){
   return `${p.desc?`<div class="pd-row">${esc(p.desc)}</div>`:''}${rows}`;
 }
 
+/* ===== Google Maps JavaScript API (API 키 등록 시) ===== */
+function loadGoogleMapsScript(){
+  if (!state.gmapsKey || document.getElementById('gmapsSdk')) return;
+  window.onGMapsLoaded = ()=>{ gmapsReady = true; renderMap(); };
+  const s = document.createElement('script');
+  s.id = 'gmapsSdk';
+  s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(state.gmapsKey)}&callback=onGMapsLoaded`;
+  s.async = true; s.defer = true;
+  s.onerror = ()=>{ $('#gkeyCard').querySelector('p').insertAdjacentHTML('beforeend', '<br><b style="color:#c0392b">⚠️ 키가 올바르지 않거나 로드에 실패했어요. 키를 다시 확인해주세요.</b>'); };
+  document.head.appendChild(s);
+}
+
+function gMarkerIcon(scale, color, label){
+  return {
+    icon: {path: google.maps.SymbolPath.CIRCLE, scale, fillColor: color, fillOpacity:1, strokeColor:'#fff', strokeWeight:2.5},
+    label: {text: String(label), color:'#fff', fontWeight:'800', fontSize: scale>12?'12px':'10px'},
+  };
+}
+function gOpenInfo(marker, html){
+  gInfoWin.setContent(html);
+  gInfoWin.open({map:gMap, anchor:marker});
+}
+function mainPopupHtml(p,i){
+  return `<div class="gpop"><b>${i+1}. <a href="${gmapSearch(p.map)}" target="_blank" rel="noopener">${esc(p.name)}</a></b>
+    <div class="gp-meta">${p.t?esc(p.t)+' · ':''}${CAT[p.cat].l}</div>${placeDetailHtml(p)}</div>`;
+}
+function altPopupHtml(f){
+  return `<div class="gpop"><b>Ⓐ <a href="${gmapSearch(f.map)}" target="_blank" rel="noopener">${esc(f.n)}</a></b>
+    <div class="gp-meta">맛집 대안 · ${esc(f.type)}</div><div class="pd-row">${esc(f.rev)}.</div>
+    <div class="pd-row" style="color:var(--accent);font-weight:700">추천메뉴: ${esc(f.menu)}</div>
+    ${f.hours?`<div class="pd-row">🕐 ${esc(f.hours)}</div>`:''}${f.cost?`<div class="pd-row">💶 ${esc(f.cost)}</div>`:''}</div>`;
+}
+function starPopupHtml(c){
+  return `<div class="gpop"><b>⭐ <a href="${gmapSearch(c.n)}" target="_blank" rel="noopener">${esc(c.n)}</a></b>${c.memo?`<div class="pd-row">${esc(c.memo)}</div>`:''}</div>`;
+}
+
+let gMainMarkers = [], gAltMarkers = [], gCpMarkers = [];
+
+function renderGoogleJsMap(places, alts, cps){
+  $('#gmapCanvas').style.display = '';
+  $('#mapFrame').style.display = 'none';
+  if (!gMap){
+    gMap = new google.maps.Map($('#gmapCanvas'), {center:{lat:41.8986,lng:12.4769}, zoom:14, mapTypeControl:false, streetViewControl:false, fullscreenControl:false});
+    gInfoWin = new google.maps.InfoWindow();
+  }
+  gOverlays.forEach(o=>o.setMap(null));
+  gOverlays = [];
+  if (gPolyline){ gPolyline.setMap(null); gPolyline = null; }
+  gMainMarkers = []; gAltMarkers = []; gCpMarkers = [];
+
+  const bounds = new google.maps.LatLngBounds();
+  const mainLL = [];
+
+  places.forEach((p,i)=>{
+    const ll = GEO[p.map];
+    if (!ll){ gMainMarkers.push(null); return; }
+    const pos = {lat:ll[0], lng:ll[1]};
+    mainLL.push(pos); bounds.extend(pos);
+    const marker = new google.maps.Marker({position:pos, map:gMap, ...gMarkerIcon(15, CAT[p.cat].c, i+1)});
+    marker.addListener('click', ()=>gOpenInfo(marker, mainPopupHtml(p,i)));
+    gOverlays.push(marker);
+    gMainMarkers.push(marker);
+  });
+
+  if (mainLL.length > 1){
+    gPolyline = new google.maps.Polyline({
+      path:mainLL, map:gMap, strokeOpacity:0, strokeColor:'#c2542b',
+      icons:[{icon:{path:'M 0,-1 0,1', strokeOpacity:1, scale:3}, offset:'0', repeat:'14px'}],
+    });
+  }
+
+  alts.forEach((f,i)=>{
+    if (!f.ll){ gAltMarkers.push(null); return; }
+    const pos = {lat:f.ll[0], lng:f.ll[1]};
+    bounds.extend(pos);
+    const marker = new google.maps.Marker({position:pos, map:gMap, ...gMarkerIcon(10, '#c05286', 'A')});
+    marker.addListener('click', ()=>gOpenInfo(marker, altPopupHtml(f)));
+    gOverlays.push(marker);
+    gAltMarkers.push(marker);
+  });
+
+  cps.forEach((c,i)=>{
+    if (!c.ll){ gCpMarkers.push(null); return; }
+    const pos = {lat:c.ll[0], lng:c.ll[1]};
+    bounds.extend(pos);
+    const marker = new google.maps.Marker({position:pos, map:gMap, ...gMarkerIcon(12, '#b98a2f', '★')});
+    marker.addListener('click', ()=>gOpenInfo(marker, starPopupHtml(c)));
+    gOverlays.push(marker);
+    gCpMarkers.push(marker);
+  });
+
+  if (mainLL.length){
+    setTimeout(()=>{ gMap.fitBounds(bounds, 40); }, 30);
+  } else {
+    gMap.setCenter({lat:41.8986,lng:12.4769}); gMap.setZoom(13);
+  }
+}
+
+function resetGoogleJsView(){
+  if (!gmapsReady || !gMap) return;
+  const bounds = new google.maps.LatLngBounds();
+  let any = false;
+  gMainMarkers.forEach(m=>{ if(m){ bounds.extend(m.getPosition()); any = true; } });
+  if (any) gMap.fitBounds(bounds, 40);
+  gInfoWin.close();
+}
+
 function renderMap(){
   renderDayTabs('mapDayTabs', mapDay, i=>{mapDay=i; renderMap();});
   const places = DAYS[mapDay].items.filter(it=>it.map);
   const alts = $('#showAlts').checked ? FOOD.flatMap(g=>g.items).filter(f=>!f.main && f.day===mapDay+1 && f.map) : [];
+  const cps = state.places.filter(c=>c.day===mapDay+1);
   const list = $('#placeList');
 
   list.innerHTML = (places.length ? places.map((p,i)=>`
@@ -1044,7 +1179,7 @@ function renderMap(){
       </div>
       <div class="pi-detail"><div class="pd-row">${esc(f.rev)}.</div><div class="pd-row" style="color:var(--accent);font-weight:700">추천메뉴: ${esc(f.menu)}</div>${f.hours?`<div class="pd-row">🕐 ${esc(f.hours)}</div>`:''}${f.cost?`<div class="pd-row">💶 ${esc(f.cost)}</div>`:''}<div class="tl-links"><a class="maplink" target="_blank" rel="noopener" href="${gmapSearch(f.map)}">📍 구글맵에서 열기</a></div></div>
     </div>`).join('')
-    + state.places.filter(c=>c.day===mapDay+1).map((c,i)=>`
+    + cps.map((c,i)=>`
     <div class="place-item" data-cp="${i}" style="--cat:var(--gold)">
       <div class="pi-top">
         <span class="num" style="background:var(--gold)">★</span>
@@ -1055,10 +1190,16 @@ function renderMap(){
   if (places.length){
     $('#routeLink').href = gmapRoute(places.map(p=>p.map));
     $('#routeLink').style.display = '';
-    $('#mapFrame').src = gmapDirEmbed(places.map(p=>p.map));
   } else {
     $('#routeLink').style.display = 'none';
-    $('#mapFrame').src = gmapEmbed('Roma, Italia');
+  }
+
+  if (gmapsReady){
+    renderGoogleJsMap(places, alts, cps);
+  } else {
+    $('#gmapCanvas').style.display = 'none';
+    $('#mapFrame').style.display = '';
+    $('#mapFrame').src = places.length ? gmapDirEmbed(places.map(p=>p.map)) : gmapEmbed('Roma, Italia');
   }
 
   list.querySelectorAll('.place-item[data-i]').forEach(item=>{
@@ -1069,7 +1210,13 @@ function renderMap(){
       if (e.target.closest('.pi-detail')) return;
       list.querySelectorAll('.place-item[data-i]').forEach(x=>x.classList.remove('active'));
       item.classList.add('active');
-      $('#mapFrame').src = gmapEmbed(places[+item.dataset.i].map);
+      const idx = +item.dataset.i;
+      if (gmapsReady && gMainMarkers[idx]){
+        gMap.panTo(gMainMarkers[idx].getPosition()); gMap.setZoom(16);
+        gOpenInfo(gMainMarkers[idx], mainPopupHtml(places[idx], idx));
+      } else if (!gmapsReady){
+        $('#mapFrame').src = gmapEmbed(places[idx].map);
+      }
     };
   });
   list.querySelectorAll('.place-item[data-alt]').forEach(item=>{
@@ -1078,14 +1225,26 @@ function renderMap(){
       if (e.target.closest('a')) return;
       if (e.target.closest('.pi-toggle')) return;
       if (e.target.closest('.pi-detail')) return;
-      $('#mapFrame').src = gmapEmbed(alts[+item.dataset.alt].map);
+      const idx = +item.dataset.alt;
+      if (gmapsReady && gAltMarkers[idx]){
+        gMap.panTo(gAltMarkers[idx].getPosition()); gMap.setZoom(16);
+        gOpenInfo(gAltMarkers[idx], altPopupHtml(alts[idx]));
+      } else if (!gmapsReady){
+        $('#mapFrame').src = gmapEmbed(alts[idx].map);
+      }
     };
   });
   list.querySelectorAll('.place-item[data-cp]').forEach(item=>{
     item.onclick = (e)=>{
       if (e.target.closest('a')) return;
-      const c = state.places.filter(x=>x.day===mapDay+1)[+item.dataset.cp];
-      if (c) $('#mapFrame').src = gmapEmbed(c.n);
+      const idx = +item.dataset.cp;
+      const c = cps[idx];
+      if (gmapsReady && gCpMarkers[idx]){
+        gMap.panTo(gCpMarkers[idx].getPosition()); gMap.setZoom(16);
+        gOpenInfo(gCpMarkers[idx], starPopupHtml(c));
+      } else if (!gmapsReady && c){
+        $('#mapFrame').src = gmapEmbed(c.n);
+      }
     };
   });
 }
@@ -1105,19 +1264,43 @@ function renderCpList(){
   });
 }
 
+async function geocode(q){
+  try{
+    const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q);
+    const r = await fetch(url, {headers:{'Accept-Language':'ko'}});
+    const j = await r.json();
+    return j[0] ? [+j[0].lat, +j[0].lon] : null;
+  }catch(e){ return null; }
+}
+
 function initCustomPlaces(){
   $('#cpDay').innerHTML = DAYS.map(d=>`<option value="${d.num}">DAY ${d.num} (${d.date})</option>`).join('');
   $('#showAlts').onchange = ()=>renderMap();
-  $('#resetRouteBtn').onclick = ()=>renderMap();
-  $('#cpAdd').onclick = ()=>{
+  $('#resetRouteBtn').onclick = ()=>{ if (gmapsReady) resetGoogleJsView(); else renderMap(); };
+  $('#gkeyInput').value = state.gmapsKey;
+  $('#gkeySave').onclick = ()=>{
+    const k = $('#gkeyInput').value.trim();
+    if (!k){ alert('키를 입력해주세요!'); return; }
+    state.gmapsKey = k; store.set('gmapsKey', k);
+    location.reload();
+  };
+  $('#gkeyClear').onclick = ()=>{
+    state.gmapsKey = ''; store.set('gmapsKey', '');
+    location.reload();
+  };
+  $('#cpAdd').onclick = async ()=>{
     const n = $('#cpName').value.trim(), memo = $('#cpMemo').value.trim(), day = +$('#cpDay').value;
     if (!n){ alert('장소 이름을 입력해주세요!'); return; }
-    state.places.push({n, memo, day});
+    $('#cpAdd').disabled = true; $('#cpAdd').textContent = '추가 중…';
+    const ll = await geocode(n + (day===4 ? ', Firenze, Italia' : ', Roma, Italia'));
+    state.places.push({n, memo, day, ll});
     store.set('places', state.places);
     $('#cpName').value=''; $('#cpMemo').value='';
+    $('#cpAdd').disabled = false; $('#cpAdd').textContent = '⭐ 추가';
     renderCpList(); renderMap();
   };
   renderCpList();
+  loadGoogleMapsScript();
 }
 
 /* ============================================================
@@ -1320,10 +1503,10 @@ function initInfo(){
    PLACES (전체 장소 모아보기 + 필터)
 ============================================================ */
 const MYLISTS = [
-  {label:'Rome- 리스트 1', url:'https://maps.app.goo.gl/ZnNdgogVnUFT2XQMA'},
-  {label:'Rome- 리스트 2', url:'https://maps.app.goo.gl/iJGZYYxBR4iDXk16A'},
-  {label:'Rome- 리스트 3', url:'https://maps.app.goo.gl/t1A9fQDKtJmLxFmn7'},
-  {label:'Rome- 리스트 4', url:'https://maps.app.goo.gl/hk7EbNBhMx28Jvt9A'},
+  {label:'Rome- 카페', url:'https://maps.app.goo.gl/ZnNdgogVnUFT2XQMA', icon:'☕'},
+  {label:'Rome- 맛집', url:'https://maps.app.goo.gl/iJGZYYxBR4iDXk16A', icon:'🍝'},
+  {label:'Rome- 쇼핑', url:'https://maps.app.goo.gl/t1A9fQDKtJmLxFmn7', icon:'🛍️'},
+  {label:'Rome- 관광', url:'https://maps.app.goo.gl/hk7EbNBhMx28Jvt9A', icon:'🏛️'},
 ];
 const PCATS = [
   ['sight','관광'], ['art','미술/역사'], ['walk','광장/산책'],
@@ -1361,7 +1544,7 @@ function buildPlaces(){
 
 function renderPlaces(){
   $('#mylistBtns').innerHTML = MYLISTS.map(m=>
-    `<a class="btn btn-ghost" href="${m.url}" target="_blank" rel="noopener">🗂️ ${esc(m.label)}</a>`).join('');
+    `<a class="btn btn-ghost" href="${m.url}" target="_blank" rel="noopener">${m.icon||'🗂️'} ${esc(m.label)}</a>`).join('');
   if (!$('#pfDay').options.length){
     $('#pfDay').innerHTML = '<option value="0">📅 전체 일자</option>' + DAYS.map(d=>`<option value="${d.num}">DAY ${d.num} (${d.date})</option>`).join('');
     $('#pfDay').onchange = e=>{ pf.day = +e.target.value; renderPlaces(); };
