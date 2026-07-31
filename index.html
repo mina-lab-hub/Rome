@@ -329,7 +329,11 @@
         <option>🛍️ 쇼핑</option><option>🍷 카페/술</option><option>🏨 숙박</option><option>💶 기타</option>
       </select>
       <input type="text" id="expName" placeholder="내용 (예: 카르보나라)" style="flex:1;min-width:140px">
-      <input type="number" id="expAmt" placeholder="금액 €" step="0.5" style="width:110px">
+      <input type="number" id="expAmt" placeholder="금액" step="0.5" style="width:100px">
+      <select id="expCur" style="width:70px">
+        <option value="EUR">€</option>
+        <option value="KRW">₩</option>
+      </select>
       <button class="btn btn-primary" id="expAdd">추가</button>
     </div>
     <div style="overflow-x:auto;margin-top:12px">
@@ -471,24 +475,24 @@ const DAYS = [
 {
   num:1, date:'8/1 (토)', title:'출발 & 로마 도착', theme:'인천 → 로마 · 체크인 · 첫 저녁',
   items:[
-    {t:'오전', cat:'transit', name:'인천공항 출발 — 티웨이항공 TW0405 ✈️', desc:'인천 → 로마 FCO 직항 · 비행 약 14시간 · 시차 -7시간. 정확한 출발 시간은 e티켓 확인!',
+    {t:'12:35', cat:'transit', name:'인천공항 출발 — 티웨이항공 TW0405 ✈️', desc:'인천 → 로마 FCO 직항 · 비행 약 14시간 · 시차 -7시간(서머타임)',
      prep:'여권, e티켓, 목베개, 보조배터리(위탁 금지·기내 반입), 슬리퍼', tip:'기내 건조 대비 립밤·수분크림. 도착 후 밤까지 버텨야 시차 적응이 빨라요 — 기내에서 미리 수면 조절!'},
-    {t:'18:00', cat:'transit', name:'로마 피우미치노(FCO) 도착 · 입국심사', desc:'도착 시간은 예시 — 실제 스케줄에 맞게 조정',
+    {t:'19:35', cat:'transit', name:'로마 피우미치노(FCO) 도착 · 입국심사', desc:'비행시간 약 14시간 기준 예상 도착(±30분) — 실제 도착 후 입국심사 대기시간 별도',
      tip:'입국 심사 줄이 길 수 있어요. 심카드는 한국에서 유심/이심 미리 준비하면 도착하자마자 사용 가능.'},
-    {t:'19:00', cat:'transit', name:'레오나르도 익스프레스 → 테르미니', desc:'32분 직행, 약 €14', map:'Fiumicino Aeroporto Train Station',
-     hours:'05:35~23:35 · 15~30분 간격', cost:'€14', tip:'탑승 전 개찰기 각인(validation) 잊지 마세요. 미각인 시 벌금!'},
-    {t:'20:00', cat:'hotel', name:'The Hive Hotel 체크인', desc:'Via Torino 6 — 테르미니역에서 도보 약 7분', map:'The Hive Hotel, Via Torino 6, Roma',
+    {t:'20:15', cat:'transit', name:'레오나르도 익스프레스 → 테르미니', desc:'32분 직행, 약 €14', map:'Fiumicino Aeroporto Train Station',
+     hours:'05:35~23:35 · 15~30분 간격', cost:'€14', tip:'탑승 전 개찰기 각인(validation) 잊지 마세요. 미각인 시 벌금! 막차(23:35)까지는 여유 있어요.'},
+    {t:'21:00', cat:'hotel', name:'The Hive Hotel 체크인', desc:'Via Torino 6 — 테르미니역에서 도보 약 7분', map:'The Hive Hotel, Via Torino 6, Roma',
      prep:'여권, 예약 바우처. 도시세(city tax)는 현장에서 현금/카드 결제', tip:'루프탑 바가 있는 호텔이에요! 밤에 야경 한잔은 여기서 해결 가능. 캐리어 끌 때 돌바닥 주의.'},
-    {t:'20:30', cat:'food', name:'저녁 — 숙소 근처 가볍게 + 첫 아페롤 스프리츠 🍹', desc:'테르미니~레푸블리카 인근 트라토리아 또는 피자 알 탈리오(조각피자)', map:'Piazza della Repubblica, Roma',
-     hours:'대부분 ~23:00', cost:'1인 €15~25', tip:'첫날은 무리하지 말기. 이탈리아 저녁은 19:30 이후 시작이라 이 시간에도 여유 있어요.'},
-    {t:'22:00', cat:'walk', name:'마트 조달 & 휴식', desc:'Conad/Carrefour Express에서 물·과일·간식',
-     tip:'생수 1.5L가 €0.5 수준으로 저렴. 숙소에서 짐 정리하고 내일 오픈런을 위해 일찍 취침 😴'},
+    {t:'21:30', cat:'food', name:'저녁 — 숙소 근처 가볍게 + 첫 아페롤 스프리츠 🍹', desc:'테르미니~레푸블리카 인근 트라토리아 또는 피자 알 탈리오(조각피자)', map:'Piazza della Repubblica, Roma',
+     hours:'대부분 ~23:00', cost:'1인 €15~25', tip:'도착이 늦은 편이라 무리하지 말기. 이탈리아 저녁은 원래 19:30 이후 시작이라 이 시간에도 대부분 영업 중이에요.'},
+    {t:'23:00', cat:'hotel', name:'마트 조달 & 숙소 복귀', desc:'Conad/Carrefour Express에서 물·과일·간식 사서 호텔로', map:'The Hive Hotel, Via Torino 6, Roma',
+     tip:'생수 1.5L가 €0.5 수준으로 저렴. 짐 정리하고 내일 오픈런을 위해 바로 취침 😴'},
   ]
 },
 {
   num:2, date:'8/2 (일)', title:'로마 시내 핵심 코스', theme:'트레비 오픈런 → 포토 카페 → 판테온 겉구경 → 나보나 점심 → 베네치아광장 → 쇼핑 → 콜로세오 인근 저녁&야경',
   items:[
-    {t:'06:30', cat:'hotel', name:'기상 & 준비', desc:'오늘은 사진 욕심내는 날 — 새벽 출동!', tip:'해 뜨자마자가 가장 시원해요. 물통 채워서 출발.'},
+    {t:'06:30', cat:'hotel', name:'기상 & 호텔 출발', desc:'오늘은 사진 욕심내는 날 — 새벽 출동!', map:'The Hive Hotel, Via Torino 6, Roma', tip:'해 뜨자마자가 가장 시원해요. 물통 채워서 출발.'},
     {t:'07:00', cat:'sight', name:'트레비 분수 ⛲ — 인생샷 골든타임', desc:'로마에서 가장 사진 찍기 어려운 곳, 아침 일찍이 정답 (호텔에서 도보 15분)', map:'Fontana di Trevi, Roma',
      hours:'24시간 개방 · 07~08시가 가장 한산', free:true, prep:'동전(등 뒤로 던지면 로마 재방문!), 삼각대는 제지될 수 있음',
      tip:'분수에 들어가거나 걸터앉으면 벌금. 8시 넘으면 인파 폭발하니 07시 도착 목표! 09시 카페 전까지는 주변에서 여유롭게 사진 타임.'},
@@ -520,13 +524,13 @@ const DAYS = [
     {t:'20:00', cat:'sight', name:'콜로세움 야경 🌙 — 사진 왕창', desc:'일몰(~20:30) 매직아워부터 라이트업까지 — 외부 야경은 무료! 식당에서 도보 5분', map:'Colosseo, Roma',
      hours:'외부 24시간 (내부 입장은 별도 예약, ~19:15)', free:true,
      tip:'포토 스팟: ① 콜로세오 지하철역 앞 ② 오피오 언덕(Parco del Colle Oppio) — 살짝 위에서 담는 뷰가 최고. 야간엔 소지품 주의!'},
-    {t:'21:00', cat:'hotel', name:'숙소 복귀', desc:'지하철 B선 Colosseo역에서 이동 (환승 필요 시 약 25분)', tip:'체력이 남으면 호텔 루프탑 바에서 야경 한잔도 좋아요. 내일 바티칸 투어가 오전 9시 미팅이니 너무 늦지 않게!'},
+    {t:'21:00', cat:'hotel', name:'숙소 복귀', desc:'지하철 B선 Colosseo역에서 이동 (환승 필요 시 약 25분)', map:'The Hive Hotel, Via Torino 6, Roma', tip:'체력이 남으면 호텔 루프탑 바에서 야경 한잔도 좋아요. 내일 바티칸 투어가 오전 9시 미팅이니 너무 늦지 않게!'},
   ]
 },
 {
   num:3, date:'8/3 (월)', title:'바티칸 시국 순례', theme:'가이드 투어 09:05~13:30 (박물관+시스티나+성 베드로) → 쿠폴라 → 트라스테베레',
   items:[
-    {t:'07:30', cat:'cafe', name:'숙소 앞 카페 — 이탈리아식 아침', desc:'코르네토(크루아상) + 카푸치노 서서 먹기 ☕',
+    {t:'07:30', cat:'cafe', name:'숙소 앞 카페 — 이탈리아식 아침', desc:'코르네토(크루아상) + 카푸치노 서서 먹기 ☕', map:'The Hive Hotel, Via Torino 6, Roma',
      cost:'€3~4', tip:'이탈리아 아침은 단 빵+커피가 국룰. 오늘은 많이 걷는 날이니 든든히!'},
     {t:'08:15', cat:'transit', name:'지하철 A선 Repubblica → Ottaviano', desc:'호텔 바로 앞 역에서 한 번에 · 약 20분 → 미팅 장소로 (여유 있게 08:50 도착 목표)', map:'Ottaviano Metro Station, Roma',
      cost:'€1.50', prep:'투어 바우처(모바일), 여권', tip:'출근시간 지하철 소매치기 최다 구간 — 가방 앞으로! 미팅 장소는 마이리얼트립 예약 바우처에서 확인하세요.'},
@@ -553,13 +557,13 @@ const DAYS = [
      tip:'로마 로컬 미식의 성지. 아페롤 스프리츠 2일차 비교 시음도 잊지 말기 🍹'},
     {t:'21:00', cat:'walk', name:'테베레 강변 야경 & 여름밤 축제', desc:'티베리나 섬 주변 강변 노점·바 구경', map:'Isola Tiberina, Roma', free:true,
      tip:'여름 한정 낭만. 다리 위에서 보는 야경도 예뻐요.'},
-    {t:'22:30', cat:'transit', name:'숙소 복귀', desc:'버스 or 택시 (~15분)', tip:'밤 버스는 배차 김 — 2인이면 택시(€10~15)가 편해요. 내일은 피렌체 새벽 기차!'},
+    {t:'22:30', cat:'hotel', name:'숙소 복귀', desc:'버스 or 택시 (~15분)', map:'The Hive Hotel, Via Torino 6, Roma', tip:'밤 버스는 배차 김 — 2인이면 택시(€10~15)가 편해요. 내일은 피렌체 새벽 기차!'},
   ]
 },
 {
   num:4, date:'8/4 (화)', title:'피렌체 당일치기', theme:'스타벅스 → 두오모 → 가죽시장 → 네르보네 점심 → 우피치 → 시뇨리아 → 두오모뷰 스테이크 저녁(예약)',
   items:[
-    {t:'06:30', cat:'hotel', name:'기상 → 테르미니역 도보 7분', desc:'호텔 위치 최강 활용하는 날!', prep:'기차표 QR, 여권, 선크림, 물통. 짐은 가볍게',
+    {t:'06:30', cat:'hotel', name:'기상 → 호텔 출발 → 테르미니역 도보 7분', desc:'호텔 위치 최강 활용하는 날!', map:'The Hive Hotel, Via Torino 6, Roma', prep:'기차표 QR, 여권, 선크림, 물통. 짐은 가볍게',
      tip:'역 안 Venchi나 카페에서 아침 조달 가능.'},
     {t:'07:20', cat:'transit', name:'고속열차 로마 → 피렌체 SMN 🚄', desc:'Frecciarossa/Italo 약 1시간 32분', map:'Roma Termini',
      cost:'편도 €20~50 (조기예약 필수!)', resv:true, tip:'좌석 지정제라 예약 필수. 이탈로가 보통 조금 더 저렴. 진행 방향 왼쪽 자리에서 토스카나 풍경 🌾'},
@@ -593,13 +597,13 @@ const DAYS = [
     {t:'20:00', cat:'transit', name:'SMN역 이동 → 로마행 열차', desc:'두오모에서 역까지 도보 8분', map:'Firenze Santa Maria Novella',
      tip:'저녁 식사가 길어질 수 있으니 20시대 열차로 여유있게 예약해두기. 플랫폼은 출발 10분 전쯤 전광판에 떠요.'},
     {t:'20:30', cat:'transit', name:'고속열차 피렌체 → 로마 🚄', desc:'약 1시간 32분 — 꿀잠 타임', cost:'편도 €20~50', resv:true, tip:'테르미니 도착 후 호텔까지 도보 7분. 밤 역 주변 소지품 주의!'},
-    {t:'22:15', cat:'hotel', name:'숙소 복귀 & 휴식', desc:'수고했어요! 내일은 늦잠 살짝 OK', tip:'가죽시장 전리품 정리하고 택스리펀 영수증 모아두기.'},
+    {t:'22:15', cat:'hotel', name:'숙소 복귀 & 휴식', desc:'수고했어요! 내일은 늦잠 살짝 OK', map:'The Hive Hotel, Via Torino 6, Roma', tip:'가죽시장 전리품 정리하고 택스리펀 영수증 모아두기.'},
   ]
 },
 {
   num:5, date:'8/5 (수)', title:'스페인 광장 · 보르게세 · 바르베리니 · 쇼핑', theme:'로마의 휴일 코스 → 공원 피크닉 → 바르베리니 미술관 → 폼피 티라미수 → 쇼핑 → 마지막 밤',
   items:[
-    {t:'07:00', cat:'cafe', name:'숙소 앞 카페 — 빵 & 커피', desc:'느긋하게 이탈리아식 아침', cost:'€3~4', tip:'오늘은 걷기 반, 쇼핑 반! 편한 신발+예쁜 옷 조합으로.'},
+    {t:'07:00', cat:'cafe', name:'숙소 앞 카페 — 빵 & 커피', desc:'느긋하게 이탈리아식 아침', map:'The Hive Hotel, Via Torino 6, Roma', cost:'€3~4', tip:'오늘은 걷기 반, 쇼핑 반! 편한 신발+예쁜 옷 조합으로.'},
     {t:'08:00', cat:'sight', name:'스페인 광장 — 아침 첫 코스 🎬', desc:'<로마의 휴일> 오드리 헵번 계단 — 아침이라 인파 없이 계단샷 가능!', map:'Piazza di Spagna, Roma',
      hours:'24시간', free:true, prep:'지하철 A선 Spagna역 or 트레비 경유 도보 20분',
      tip:'계단에 앉으면 벌금(최대 €400)이니 서서·걸으며 찍기! 아래 바르카차 분수와 함께 담는 구도 추천.'},
@@ -626,7 +630,7 @@ const DAYS = [
      tip:'마지막 밤이니 티라미수·와인까지 풀코스로! 3일간의 아페롤 스프리츠 최종 우승집 결정전 🏆'},
     {t:'20:30', cat:'sight', name:'트레비 분수 야경 ⛲🌙', desc:'낮과 완전 다른 분위기 — 조명 켜진 트레비 재방문', map:'Fontana di Trevi, Roma',
      hours:'24시간', free:true, tip:'밤에도 사람은 있지만 조명빨이 미쳤어요. 포리 임페리알리 거리로 걸으면 콜로세움 라이트업도 한 번 더!'},
-    {t:'22:00', cat:'hotel', name:'루프탑 한잔 & 짐 정리 🧳', desc:'The Hive 루프탑에서 로마의 마지막 밤', tip:'캐리어 미리 싸두기 — 내일 아침이 편해져요. 기내 반입 액체류(향수·화장품) 위탁짐으로!'},
+    {t:'22:00', cat:'hotel', name:'루프탑 한잔 & 짐 정리 🧳', desc:'The Hive 루프탑에서 로마의 마지막 밤', map:'The Hive Hotel, Via Torino 6, Roma', tip:'캐리어 미리 싸두기 — 내일 아침이 편해져요. 기내 반입 액체류(향수·화장품) 위탁짐으로!'},
   ]
 },
 {
@@ -1393,9 +1397,15 @@ function initBudget(){
     renderEstimates(); renderExpenses();
   };
   $('#rateRefresh').onclick = ()=>fetchLiveRate(false);
+  $('#expCur').onchange = e=>{
+    $('#expAmt').placeholder = e.target.value === 'KRW' ? '금액 ₩' : '금액 €';
+    $('#expAmt').step = e.target.value === 'KRW' ? '100' : '0.5';
+  };
   $('#expAdd').onclick = ()=>{
-    const name = $('#expName').value.trim(), amt = +$('#expAmt').value;
-    if (!name || !amt) { alert('내용과 금액을 입력해주세요!'); return; }
+    const name = $('#expName').value.trim(), raw = +$('#expAmt').value;
+    if (!name || !raw) { alert('내용과 금액을 입력해주세요!'); return; }
+    const isKrw = $('#expCur').value === 'KRW';
+    const amt = isKrw ? raw / state.rate : raw;
     state.expenses.push({day:$('#expDay').value.split(' (')[0], cat:$('#expCat').value, name, amt});
     store.set('expenses', state.expenses);
     $('#expName').value=''; $('#expAmt').value='';
