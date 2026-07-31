@@ -634,18 +634,31 @@ const DAYS = [
   ]
 },
 {
-  num:6, date:'8/6 (목)', title:'아쉬운 출국', theme:'마지막 아침 → 기념품 → 공항 · 택스리펀',
+  num:6, date:'8/6 (목)', title:'아쉬운 출국', theme:'캄피돌리오 광장(무료) → 유대인 게토 점심 → 공항 · 택스리펀 (TW0406 21:15 출발)',
   items:[
-    {t:'08:00', cat:'hotel', name:'기상 & 짐 최종 정리', desc:'여권·지갑·기내 필수품은 손가방으로 분리', tip:'호텔 방 구석구석 충전기 체크! (제일 많이 두고 오는 물건 1위)'},
-    {t:'09:00', cat:'cafe', name:'마지막 아침 & 기념품 쇼핑', desc:'근처 카페 마지막 카푸치노 → 테르미니 근처 기념품 (Venchi 초콜릿, 파스타·올리브오일)', map:'Mercato Centrale Roma, Via Giolitti 36, Roma',
-     hours:'테르미니역 상점 07:00~22:00', tip:'테르미니역 안 메르카토 첸트랄레·Venchi에서 선물 원스톱. 올리브오일·와인은 위탁짐으로!'},
-    {t:'10:30', cat:'hotel', name:'체크아웃', desc:'출발 시간에 따라 조정 — 공항엔 이륙 3시간 전 도착 목표', prep:'도시세 정산, 택스리펀 서류 봉투',
-     tip:'항공편이 오후 늦으면 짐 맡기고(호텔 보관 가능) 근처 산타 마리아 마조레 대성당(도보 10분, 무료) 하나 더 봐도 좋아요.'},
-    {t:'11:00', cat:'transit', name:'레오나르도 익스프레스 → FCO 공항', desc:'테르미니에서 32분', map:'Roma Termini', cost:'€14', tip:'각인 잊지 말기! 공항까지 여유 있게.'},
-    {t:'12:00', cat:'transit', name:'공항 도착 — 택스리펀 & 체크인', desc:'① 택스리펀 (전자검증 or 세관 도장) → ② 체크인 → ③ 보안검색',
+    {t:'08:30', cat:'hotel', name:'기상 & 짐 정리, 조식', desc:'여권·지갑·기내 필수품은 손가방으로 분리', map:'The Hive Hotel, Via Torino 6, Roma',
+     tip:'호텔 방 구석구석 충전기 체크! (제일 많이 두고 오는 물건 1위). 저녁 비행이라 오늘은 여유 있게 시작해도 돼요.'},
+    {t:'09:30', cat:'hotel', name:'체크아웃 & 짐 보관', desc:'대부분 호텔이 체크아웃 후 당일 짐 보관 서비스 제공 — 프론트에 요청', map:'The Hive Hotel, Via Torino 6, Roma',
+     prep:'도시세 정산, 택스리펀 서류 봉투 챙기기', tip:'짐 없이 가볍게 마지막 나들이! 오후 늦게 다시 이 호텔로 돌아올 예정.'},
+    {t:'10:30', cat:'art', name:'캄피돌리오 광장 & 포로 로마노 무료 전망대', desc:'미켈란젤로가 설계한 광장 — 청동 늑대상·마르쿠스 아우렐리우스 기마상, 뒤편 테라스에서 포로 로마노 전망 (호텔에서 도보 20분)', map:'Piazza del Campidoglio, Roma',
+     hours:'24시간(광장) · 캄피돌리오 박물관 원할 시 09:30~19:30 별도(€20 내외)', free:true, cost:'무료(광장·전망대 기준)',
+     tip:'광장+전망대만 봐도 30~40분이면 충분하고 완전 무료! 박물관 안 들어가도 아쉽지 않아요. (대안) 걷기 싫으면 호텔에서 도보 10분인 산타 마리아 마조레 대성당(무료, 금빛 천장 모자이크)으로 대체해도 좋아요.'},
+    {t:'12:15', cat:'food', name:'점심 — Nonna Betta 🍽️', desc:'유대인 게토(도보 10분) — 로마·유대식 튀김 아티초크(카르치오피 알라 주디아)의 성지', map:"Nonna Betta, Via del Portico d'Ottavia 16, Roma",
+     hours:'점심·저녁 (금요일 밤~토요일은 코셔 휴무 — 오늘은 목요일이라 무관)', cost:'1인 €25~35',
+     tip:'평점 3.9, 겉은 바삭 속은 부드러운 카르치오피 알라 주디아가 시그니처. 마지막 날 도전해볼 만한 로마 미식 히든카드!'},
+    {t:'13:30', cat:'walk', name:'자유 시간 — 게토 골목 & 테베레 강변 산책', desc:'포르티코 도타비아 유적, 티베리나 섬 쪽으로 마지막 산책', map:'Isola Tiberina, Roma',
+     free:true, tip:'짐이 없으니 가볍게! 마지막 기념품이 더 필요하면 근처 소품샵도 구경.'},
+    {t:'14:30', cat:'hotel', name:'호텔 복귀 & 짐 찾기', desc:'맡겨둔 짐 찾고 최종 정리', map:'The Hive Hotel, Via Torino 6, Roma',
+     tip:'택스리펀 서류·영수증 한 봉투에 정리해두면 공항에서 편해요.'},
+    {t:'15:30', cat:'hotel', name:'여유 시간 (버퍼)', desc:'급하게 움직이지 않아도 되는 완충 시간 — 로비/카페에서 휴식', tip:'혹시 시간이 남으면 근처 마트에서 마지막 간식·와인 조달도 가능.'},
+    {t:'16:45', cat:'transit', name:'호텔 출발 → 테르미니역', desc:'도보 약 7분', tip:'짐 챙겼는지 마지막 확인!'},
+    {t:'17:00', cat:'transit', name:'레오나르도 익스프레스 → FCO 공항', desc:'32분 직행', map:'Roma Termini', cost:'€14', tip:'각인 잊지 말기! 21:15 출발이라 여유 있게 도착.'},
+    {t:'17:45', cat:'transit', name:'FCO 공항 도착', desc:'21:15 출발까지 3시간 이상 여유', map:'Fiumicino Aeroporto Train Station',
+     tip:'터미널 확인은 e티켓에서 미리 체크!'},
+    {t:'18:00', cat:'transit', name:'택스리펀 → 체크인 → 보안검색', desc:'① 택스리펀 (전자검증 or 세관 도장) → ② 체크인 → ③ 보안검색',
      prep:'여권, 택스리펀 서류+영수증, 구매 물품(검사 대비 캐리어 맨 위에)',
-     tip:'성수기 택스리펀 줄이 길어요 — 3시간 전 도착 필수. 환급은 카드가 수수료 유리.'},
-    {t:'오후', cat:'transit', name:'티웨이항공 TW0406 로마 → 인천 ✈️', desc:'출발 시간 e티켓 확인 (한국 도착 8/7)',
+     tip:'성수기 택스리펀 줄이 길어요 — 3시간 전 도착이 정답. 환급은 카드가 수수료 유리.'},
+    {t:'21:15', cat:'transit', name:'티웨이항공 TW0406 로마 → 인천 ✈️', desc:'로마 FCO 출발 · 한국 도착은 8/7',
      tip:'Arrivederci, Roma! 🇮🇹 면세점 최후의 쇼핑 찬스. 기내에서 사진 정리하며 여행 마무리 📸'},
   ]
 },
@@ -816,6 +829,9 @@ const GEO = {
   'Li Rioni, Via dei Santi Quattro 24, Roma':[41.8899,12.4952],
   'Starbucks, Firenze Santa Maria Novella':[43.7764,11.2481],
   'Ristorante la Cupola Steakhouse, Piazza del Duomo 47/R, Firenze':[43.7733,11.2565],
+  "Nonna Betta, Via del Portico d'Ottavia 16, Roma":[41.8926,12.4772],
+  "Piperno, Via Monte de' Cenci 9, Roma":[41.8930,12.4762],
+  "Giggetto al Portico d'Ottavia, Roma":[41.8929,12.4775],
 };
 
 /* ===== 소요시간 (관광/쇼핑 스팟) ===== */
@@ -895,6 +911,11 @@ const FOOD = [
   {n:'La Taverna dei Fori Imperiali', main:true, day:5, type:'가족 운영 로마 가정식', rev:'벽에 셀럽 사진이 가득한 동네 명물, 예약 필수라고 함', menu:'그리치아, 살팀보카', hours:'저녁 (화 휴무)', cost:'1인 €30~40', map:'La Taverna dei Fori Imperiali, Roma', ll:[41.8930,12.4877]},
   {n:'Alle Carrette', day:5, type:'몬티 화덕피자', rev:'가성비 좋고 로컬 분위기라고 함. 늦게까지 영업', menu:'마르게리타, 호박꽃(피오리 디 주카) 피자', hours:'저녁~24:00', cost:'피자 €7~11', map:'Alle Carrette, Vicolo delle Carrette 14, Roma', ll:[41.8938,12.4878]},
   {n:'Trattoria Vecchia Roma', day:5, type:'치즈휠 퍼포먼스로 유명', rev:'치즈휠에 비벼주는 파스타, 양이 많다고 함. 테르미니 쪽이라 숙소와 가까움', menu:'치즈휠 까르보나라', hours:'점심·저녁 (일 휴무)', cost:'1인 €20~30', map:'Trattoria Vecchia Roma, Via Ferruccio 12, Roma', ll:[41.8959,12.5027]},
+ ]},
+ {g:'🍽️ DAY 6 점심 — 유대인 게토', items:[
+  {n:'Nonna Betta', main:true, day:6, type:'로마·유대식 가정식', rev:'평점 3.9, 카르치오피 알라 주디아(튀김 아티초크)가 시그니처. 가성비 무난하다는 후기', menu:'카르치오피 알라 주디아, 대구튀김', hours:'점심·저녁 (금요일 밤~토요일 코셔 휴무)', cost:'1인 €25~35', map:"Nonna Betta, Via del Portico d'Ottavia 16, Roma", ll:[41.8926,12.4772]},
+  {n:'Piperno', day:6, type:'1860년 게토 대표 노포', rev:'평점 4.1, "죽여주는" 아티초크로 유명. 격식 있고 가격대는 높은 편', menu:'카르치오피 알라 주디아', hours:'점심·저녁 (월 휴무)', cost:'1인 €40~60', map:'Piperno, Via Monte de\' Cenci 9, Roma', ll:[41.8930,12.4762]},
+  {n:'Giggetto al Portico d\'Ottavia', day:6, type:'게토 터줏대감 트라토리아', rev:'평점 3.2로 다소 갈리지만, 아티초크 자체는 바삭하고 좋다는 후기 다수', menu:'카르치오피 알라 주디아, 톤나렐리 카초 에 페페', hours:'점심·저녁 (월 휴무)', cost:'1인 €30~45', map:"Giggetto al Portico d'Ottavia, Roma", ll:[41.8929,12.4775]},
  ]},
  {g:'🍦 DAY 3 젤라토 — 산탄젤로 인근', items:[
   {n:'Gelateria del Teatro', main:true, day:3, type:'장인 수제 젤라테리아', rev:'장미·샐비어 등 정원 재료를 쓴 독특한 맛으로 유명, 평가 좋음', menu:'장미맛, 샐비어&배 맛', hours:'11:00~22:00경', cost:'€3.5~', map:'Gelateria del Teatro, Via dei Coronari 65, Roma', ll:[41.9007,12.4694]},
